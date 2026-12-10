@@ -54,8 +54,8 @@ Mermaid, frontières du workflow et modèle mathématique.
 
 ## Installation
 
-Python 3.11 ou plus récent est recommandé. Le code respecte la grammaire 3.10, mais la
-suite complète n'est pas verte sous 3.10 ; voir les limites.
+Python 3.11 ou plus récent est recommandé. Le code respecte la grammaire 3.10 et la suite
+complète y est exécutée (une réserve propre à macOS ; voir les limites).
 
 ```bash
 python -m venv .venv
@@ -262,9 +262,10 @@ Leur sortie est figée par un golden master
    rapport LLM. La personne valide toujours la demande résumée avant toute simulation.
 4. **RAG isolé du moteur :** il a sa page dans l'interface, mais aucun prix, aucune négociation ni
    coalition ne lit un document (un test le vérifie). Son modèle de réponse n'est pas le modèle affiné.
-5. **Python 3.10.** La suite complète y garde 3 échecs : le golden master dépend de
-   l'ordre d'affichage des ensembles, qui change avec l'algorithme de hachage des
-   chaînes (`siphash24` sous 3.10). Sur macOS 27, la seule roue SciPy installable pour
-   3.10 (1.14.1) est défaillante. Voir
-   [docs/FINAL_PROJECT_AUDIT.md](docs/FINAL_PROJECT_AUDIT.md), §5.
+5. **Python 3.10.** Le golden master d'`Entry.py` dépend de l'ordre d'affichage des
+   ensembles, qui change avec l'algorithme de hachage des chaînes (`siphash24` sous 3.10,
+   `siphash13` ensuite). Le test choisit donc entre deux références, et un autre test vérifie
+   qu'elles ne diffèrent que par cet ordre. Sur macOS 27, la seule roue SciPy installable
+   pour 3.10 (1.14.1) est défaillante : un test MILP y échoue, ce qui n'arrive pas sous
+   Linux. Voir [docs/FINAL_PROJECT_AUDIT.md](docs/FINAL_PROJECT_AUDIT.md), §5.
 6. **Composantes bornées.** La formation exacte est limitée en taille.

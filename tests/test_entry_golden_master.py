@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -18,10 +19,46 @@ from SellerAgent import SellerAgent
 # Documentary provenance only; tests execute the working tree and never this commit.
 BASELINE_COMMIT = "53649ef3c5788edcf0dfd9dd01da14f1b0ae777d"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-GOLDEN_PATH = Path(__file__).parent / "golden/entry_run_scenarios_2026-11-19.txt"
+GOLDEN_DIRECTORY = Path(__file__).parent / "golden"
+GOLDEN_PATH = GOLDEN_DIRECTORY / "entry_run_scenarios_2026-11-19.txt"
 GOLDEN_SHA256 = "a5977fde152d329b53c2651ff89534a5fdd605b38b1419efacc6e1d533bd08b7"
+# CPython hashes str with siphash13 from 3.11 on and with siphash24 up to 3.10. Even with
+# PYTHONHASHSEED=0, the order in which Entry.py prints a set of names depends on that
+# algorithm. The historical reference above was recorded with siphash13; the same program
+# under CPython 3.10 prints 26 lines with the elements of a set in another order, and
+# nothing else differs (same amounts, same text). The second file is that output recorded
+# with siphash24; test_siphash24_golden_master_is_the_historical_one_with_another_set_order
+# proves the two files differ by nothing but that order, so it cannot drift from the
+# historical reference. The historical file and its SHA-256 are untouched.
+GOLDEN_SIPHASH24_PATH = GOLDEN_DIRECTORY / "entry_run_scenarios_2026-11-19.siphash24.txt"
+GOLDEN_SIPHASH24_SHA256 = "44bdfdd03b3ce43857895bd4572a57a2c378de0c5520544c2ada282c2135e30b"
+PINNED_GOLDEN_BY_HASH_ALGORITHM = {
+    "siphash13": (GOLDEN_PATH, GOLDEN_SHA256),
+    "siphash24": (GOLDEN_SIPHASH24_PATH, GOLDEN_SIPHASH24_SHA256),
+}
+# A displayed set of names such as {'Bob', 'Alice'}. A dict display always has a colon
+# after its first quoted key, so it never matches and keeps its insertion order.
+SET_DISPLAY = re.compile(r"\{('[^'{}]*'(?:, '[^'{}]*')*)\}")
 # Modules whose resolved source file proves which project directory is executed.
 ORIGIN_MODULES = ("Entry", "SellerAgent", "Leader", "coalition_travel")
+
+
+def _pinned_golden() -> bytes:
+    """Return the pinned reference recorded with this interpreter's string hash algorithm."""
+    algorithm = sys.hash_info.algorithm
+    if algorithm not in PINNED_GOLDEN_BY_HASH_ALGORITHM:
+        pytest.skip(f"no pinned golden master for the {algorithm} string hash algorithm")
+    path, sha256 = PINNED_GOLDEN_BY_HASH_ALGORITHM[algorithm]
+    expected = path.read_bytes()
+    assert hashlib.sha256(expected).hexdigest() == sha256
+    return expected
+
+
+def _with_sorted_set_displays(text: str) -> str:
+    """Write the elements of every displayed set of names in alphabetical order."""
+    return SET_DISPLAY.sub(
+        lambda match: "{" + ", ".join(sorted(match.group(1).split(", "))) + "}", text
+    )
 
 
 def _subprocess_environment(project_directory: Path) -> dict[str, str]:
@@ -98,8 +135,7 @@ def _scenario(text: str, beginning: str, ending: str) -> str:
 
 def test_entry_run_scenarios_working_tree_matches_pinned_historical_golden_master():
     """Run Entry.py from the current working tree against the pinned reference."""
-    expected = GOLDEN_PATH.read_bytes()
-    assert hashlib.sha256(expected).hexdigest() == GOLDEN_SHA256
+    expected = _pinned_golden()
     # Prove the executed modules are the repository working tree, not an archive or copy.
     _assert_modules_resolve_inside(REPOSITORY_ROOT / "Multi-Agent")
     completed = _run_entry(REPOSITORY_ROOT / "Multi-Agent")
@@ -130,8 +166,7 @@ def test_entry_run_scenarios_working_tree_matches_pinned_historical_golden_maste
 
 def test_entry_golden_master_detects_seller_mutation_only_in_temporary_copy(tmp_path):
     """Prove a real working-tree execution detects a controlled source mutation."""
-    expected = GOLDEN_PATH.read_bytes()
-    assert hashlib.sha256(expected).hexdigest() == GOLDEN_SHA256
+    expected = _pinned_golden()
 
     copied_project = tmp_path / "Multi-Agent"
     shutil.copytree(
@@ -174,7 +209,7 @@ def test_entry_golden_master_detects_seller_mutation_only_in_temporary_copy(tmp_
 
 def test_golden_master_ignores_inherited_python_environment(monkeypatch):
     """Developer PYTHON* settings must not alter the byte-for-byte comparison."""
-    expected = GOLDEN_PATH.read_bytes()
+    expected = _pinned_golden()
     for name, value in {
         "PYTHONIOENCODING": "latin-1",
         "PYTHONUTF8": "0",
@@ -189,6 +224,39 @@ def test_golden_master_ignores_inherited_python_environment(monkeypatch):
     assert completed.returncode == 0, completed.stderr.decode("utf-8", errors="replace")
     assert completed.stderr == b""
     assert completed.stdout == expected
+
+
+@pytest.mark.parametrize(
+    ("left", "right", "same"),
+    [
+        ("{'Bob', 'Alice'} : 55.00€", "{'Alice', 'Bob'} : 55.00€", True),
+        ("{'Carol', 'Bob', 'Alice'} : 198.00€", "{'Bob', 'Carol', 'Alice'} : 198.00€", True),
+        ("{'Bob', 'Alice'} : 55.00€", "{'Alice', 'Bob'} : 56.00€", False),
+        ("{'Bob', 'Alice'} : 55.00€", "{'Bob', 'Alicia'} : 55.00€", False),
+        ("{'Bob', 'Alice'}", "{'Bob', 'Alice', 'Eve'}", False),
+        ("{'price': 560.0}", "{'price': 560.0}", True),
+        ("{'a': 1, 'b': 2}", "{'b': 2, 'a': 1}", False),
+    ],
+)
+def test_set_display_normalization_ignores_only_the_order_of_set_elements(left, right, same):
+    """The helper may not hide a changed amount, name or element, nor reorder a dict."""
+    assert (_with_sorted_set_displays(left) == _with_sorted_set_displays(right)) is same
+
+
+def test_siphash24_golden_master_is_the_historical_one_with_another_set_order():
+    """The siphash24 reference differs from the historical one by set display order only.
+
+    Both files are compared as static data, so this runs on every interpreter and any
+    edit that changes more than the order of the elements of a set is caught.
+    """
+    historical = GOLDEN_PATH.read_bytes()
+    siphash24 = GOLDEN_SIPHASH24_PATH.read_bytes()
+    assert hashlib.sha256(historical).hexdigest() == GOLDEN_SHA256
+    assert hashlib.sha256(siphash24).hexdigest() == GOLDEN_SIPHASH24_SHA256
+    assert siphash24 != historical
+    historical_lines = _with_sorted_set_displays(historical.decode("utf-8")).split("\n")
+    siphash24_lines = _with_sorted_set_displays(siphash24.decode("utf-8")).split("\n")
+    assert siphash24_lines == historical_lines
 
 
 def test_historical_characterization_known_per_ticket_vs_group_total_quantity_defect():

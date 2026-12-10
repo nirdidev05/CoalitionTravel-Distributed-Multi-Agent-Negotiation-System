@@ -173,8 +173,9 @@ Voir `docs/FINAL_DELIVERY_REPORT.md`, §14. Les principales :
 - les agents s'exécutent dans un processus local synchrone ;
 - l'extraction par LLM est imparfaite, avec des scores mesurés ;
 - le RAG n'est pas branché sur la commande principale ;
-- la suite complète n'est pas verte sous Python 3.10 (ordre d'affichage du golden
-  master) ;
+- sous Python 3.10, l'ordre d'affichage des ensembles change (hachage `siphash24`) : le
+  golden master a une seconde référence, et sur macOS 27 un test MILP échoue à cause de la
+  roue SciPy 1.14.1 (voir `docs/FINAL_PROJECT_AUDIT.md`, §5) ;
 - il n'y a ni API ni interface.
 
 ### Quelles mesures ont été réellement obtenues ?

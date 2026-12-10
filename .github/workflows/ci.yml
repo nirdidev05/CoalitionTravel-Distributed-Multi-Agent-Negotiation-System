@@ -75,11 +75,12 @@ jobs:
           coalition-travel-plan --draft-json "$RUNNER_TEMP/lyon_alger.json" --reference-date 2027-01-15 --yes --json > "$RUNNER_TEMP/out.json"
           python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['schema']=='trip-proposal-v2', d['schema']; assert d['status']['code']=='served_in_coalition', d['status']; print(d['schema'], d['status']['code'], d['allocation']['saving_cents'])" "$RUNNER_TEMP/out.json"
 
-  # Known open anomaly (docs/FINAL_PROJECT_AUDIT.md, §5): under CPython 3.10 the golden
-  # master of Entry.py prints sets in another order (str hash siphash24 instead of
-  # siphash13). The job runs the full suite and reports it, without hiding the failures.
+  # Full suite under CPython 3.10. Its string hash is siphash24 (siphash13 from 3.11 on), so
+  # Entry.py prints the elements of a set in another order; tests/test_entry_golden_master.py
+  # therefore pins a second reference for that algorithm (docs/FINAL_PROJECT_AUDIT.md, §5,
+  # "Suite"). The job stays non-blocking until it has been seen green on GitHub.
   python310:
-    name: full suite on Python 3.10 (known anomaly, reported)
+    name: full suite on Python 3.10
     runs-on: ubuntu-24.04
     continue-on-error: true
     steps:

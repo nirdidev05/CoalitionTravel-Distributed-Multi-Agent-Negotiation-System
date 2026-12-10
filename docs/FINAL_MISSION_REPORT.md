@@ -23,7 +23,7 @@ sans mesure du modèle de base.**
 | Négociations, coalitions, Shapley réellement exécutés | **fait, vérifié en réel** | 62 négociations, 31 coalitions candidates, IDP recoupé par DP et force brute, MILP en contrôle, sommes de Shapley vérifiées |
 | Résultats détaillés | **fait** | pages Agents, Coalitions, Shapley, Historique |
 | Erreurs affichées | **fait** | scénarios 6, 7 et 10 ; 502 avec remède pour Ollama/modèle ; 500 JSON avec exécution en erreur |
-| Tests essentiels verts | **fait** | 1 547 réussis, 20 xfail documentés, 0 échec, deux graines de hachage ; 13 tests réels sur 13 |
+| Tests essentiels verts | **fait** | 1 555 réussis, 20 xfail documentés, 0 échec, deux graines de hachage ; 13 tests réels sur 13 |
 | Le README reproduit la démonstration sur une machine vierge | **non vérifié sur machine vierge** | les mêmes commandes ont été exécutées ici ; le GGUF de 4,7 Go n'est pas dans Git (étape manuelle documentée) |
 | Évaluation du modèle sur le jeu de test figé | **partielle : 16 blocs sur 20** | §4 ; reprise : `finetuning/results/run_test_split_eval.sh` Mac branché |
 
@@ -137,7 +137,7 @@ les limites connues sont des tests `xfail` stricts.
 
 ## 6. Tests
 
-Suite complète : **1 547 réussis, 18 ignorés, 20 xfail, 0 échec**, sous `PYTHONHASHSEED=0` et `2` (la base de départ était
+Suite complète : **1 555 réussis, 18 ignorés, 20 xfail, 0 échec**, sous `PYTHONHASHSEED=0` et `2` (la base de départ était
 1 248 / 5 / 16). Les 18 ignorés sont les 5 d'origine et les **13 tests réels** (Ollama exigé), qui sont rapportés « non
 exécuté » sans `COALITION_REAL_OLLAMA=1` et passent **13 sur 13** avec lui (environ 2 minutes ; un test, le scénario 4, avait d'abord échoué parce que le modèle affiné laisse vide un nombre de voyageurs non écrit au lieu d'en proposer un : le test et la lecture d'une réponse « non, 4 » ont été corrigés, pas le modèle). Les 20 xfail sont les 16 d'origine moins 1
 levée (« 2 chambres et 3 valises ») plus 5 limites du lecteur, documentées. `ruff check` et `ruff format --check` propres sur le
@@ -168,8 +168,12 @@ dépendances (comme la CI), et sous 3.14 dans l'environnement de développement.
 qui a laissé passer un défaut de portabilité : le libellé du type des champs (page « Test du modèle ») était construit avec
 `str(annotation)`, que Python écrit autrement selon la version (`Optional[Literal[...]]` avant 3.14, `Literal[...] | None`
 ensuite) ; la CI a échoué sur 3.11 et 3.12. `_type_label` lit maintenant la structure du type et un test pose les deux écritures.
-Sous 3.10, la suite échoue sur les mêmes 4 tests qu'avant (3 du golden master d'`Entry.py` et 1 test MILP) : c'est l'anomalie
-connue du job « 3.10 » de la CI, rapporté sans bloquer.
+Sous 3.10, la suite échouait sur 4 tests : 3 du golden master d'`Entry.py` (l'ordre d'affichage des ensembles change avec le
+hachage `siphash24`, sans aucune différence de calcul) et 1 test MILP. Les trois premiers sont corrigés par une seconde référence
+propre à 3.10, dont un test vérifie qu'elle ne diffère de la référence historique que par cet ordre (`docs/FINAL_PROJECT_AUDIT.md`,
+§5, « Suite »). Sous 3.10 (macOS), **1 553 réussis, 1 échec** : le test MILP, défaut de la roue SciPy 1.14.1 sous macOS 27 (sans
+lien avec le code ; il passe sous Linux). Le job « 3.10 » de la CI (Linux) n'a pas pu être reproduit en local : son résultat sur
+GitHub fait foi, et il reste non bloquant jusqu'à ce qu'on l'ait vu vert.
 
 **Non testé :** une machine vierge ; Linux/Windows en local (Linux n'est couvert que par la CI) ; le rendu dans un vrai navigateur (AppTest exécute le code
 des pages, pas leur mise en forme) ; la charge ou la concurrence (un seul utilisateur) ; l'évaluation du modèle de base sur le

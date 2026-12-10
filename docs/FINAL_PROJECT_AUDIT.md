@@ -159,14 +159,38 @@ acceptée en revue le 2026-11-20. Le détail est au §7.2 du rapport d'I4.
   vient ni de Python 3.10 ni du code du projet. Le mécanisme interne n'est pas
   identifié [H].
 
-**Statut.** L'anomalie reste ouverte, et le golden master et les tests n'ont pas été
-modifiés. Trois décisions sont à prendre :
+**Statut (au moment de l'audit ; voir « Suite » plus bas).** L'anomalie reste ouverte, et
+le golden master et les tests n'ont pas été modifiés. Trois décisions sont à prendre :
 
 - **soit** déclarer le golden master valable seulement pour CPython 3.11 et plus,
   c'est-à-dire pour l'algorithme `siphash13` ;
 - **soit** ajouter un second golden master propre à 3.10, ce qui touche une référence
   historique ;
 - **soit** relever `requires-python` à 3.11.
+
+**Suite (2026-12-10) : l'option 2 a été retenue, avec une seconde référence.**
+
+- `tests/test_entry_golden_master.py` choisit sa référence d'après `sys.hash_info.algorithm`.
+  Avec `siphash13` (CPython 3.11 et plus), c'est la référence historique, **inchangée**
+  (`tests/golden/entry_run_scenarios_2026-11-19.txt`, SHA-256 `a5977fde…`). Avec `siphash24`
+  (CPython 3.10), c'est `tests/golden/entry_run_scenarios_2026-11-19.siphash24.txt`
+  (SHA-256 `44bdfdd0…`), la sortie de `Entry.py` enregistrée sous Python 3.10.21. Pour un
+  autre algorithme (par exemple `fnv`), le test est ignoré avec une raison explicite.
+- Le second fichier ne peut pas dériver : un test, exécuté sur toutes les versions, vérifie
+  qu'il ne diffère de la référence historique que par l'ordre des éléments des ensembles
+  affichés (26 lignes sur 382, aucune après tri). Sept cas vérifient que ce tri n'efface ni
+  un montant, ni un nom, ni l'ordre d'un dictionnaire. Sur chaque version, la comparaison
+  reste octet pour octet.
+- Ni le code de production, ni `Entry.py`, ni la référence historique n'ont été modifiés.
+  Le manifeste de phase I4 listait le test du golden master (SHA-256 `f467ee35…`) ; il était
+  déjà en écart sur 31 autres fichiers à `HEAD`, et ni un test ni la CI ne le contrôlent.
+- **Vérifié** (suite complète, copie propre du dépôt, dernières dépendances) : Python 3.11.18,
+  3.12.16 (graines 0 et 2) et 3.13.3 : 1 554 réussis, 0 échec ; Python 3.14 sur l'arbre
+  complet (graines 0 et 2) : 1 555 réussis, 0 échec ; **Python 3.10.21 (macOS, SciPy 1.14.1) :
+  1 553 réussis, 1 échec**. Les 3 tests du golden master passent ; il ne reste que le test
+  MILP, défaut de la roue SciPy 1.14.1 sous macOS 27 décrit plus haut (il passe sous Linux).
+- Le job « 3.10 » de la CI (Linux) n'a pas pu être reproduit en local (le démon Docker était
+  éteint) : son résultat sur GitHub fait foi.
 
 ## 6. Limites constatées
 

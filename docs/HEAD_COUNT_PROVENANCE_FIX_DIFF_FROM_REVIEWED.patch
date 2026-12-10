@@ -1,0 +1,150 @@
+--- a/Multi-Agent/coalition_travel/application/head_count.py
++++ b/Multi-Agent/coalition_travel/application/head_count.py
+@@ -346,8 +346,17 @@
+ 
+ 
+ def profile_sizes_written(draft: TravelRequestDraft, text: str) -> bool:
+-    """Does the text write the size of every profile (each size as often as it is needed)?"""
+-    if not draft.profiles:
++    """Does the text write the size of every profile (each size as often as it is needed)?
++
++    At least two profiles are needed. A single profile is the whole group: its size is the total the
++    model gave, so a number in the text that happens to equal it ("Roughly 8", one side of a
++    contradiction, the size of a subgroup) would let the model vouch for its own total.
++
++    Known limit: this counts the numbers the text writes, not the numbers attached to the groups, so
++    "2 chambres et 3 valises" still counts as the sizes 2 and 3 (pinned by an xfail test). An extra
++    question is preferred to an unjustified confirmation; replacing the count is the next step.
++    """
++    if len(draft.profiles) < 2:
+         return False
+     written = written_counts(text)
+     sizes = Counter(profile.traveller_count for profile in draft.profiles)
+@@ -358,8 +367,8 @@
+     """Origin of the head count of a draft, given the original text of the request.
+ 
+     ``None`` when the draft holds no total. ``explicit`` / ``derived``: the text says it (a marker, a
+-    sum, an idiom, or the sizes of all the profiles that add up to it). ``model_only``: nothing in the
+-    text corroborates the number, or the text says another one.
++    sum, an idiom, or the sizes of two or more profiles that add up to it). ``model_only``: nothing
++    in the text corroborates the number, or the text says another one.
+     """
+     total = draft.travellers
+     if total is None:
+--- a/tests/test_head_count.py
++++ b/tests/test_head_count.py
+@@ -257,8 +257,80 @@
+     ]
+     request = draft({**BASE, "travellers": 3, "profiles": profiles})
+     assert travellers_provenance(request, "un d'entre nous et 2 autres") == "model_only"
++
+ 
++# --- a profile cannot vouch for the total it belongs to (review of 2026-12-08) -----------------------
+ 
++
++def one_group(total):
++    """The shape a model gives when it puts the whole group in a single profile."""
++    profile = {"profile_id": "groupe", "traveller_count": total}
++    return draft({**BASE, "travellers": total, "profiles": [profile]})
++
++
++@pytest.mark.parametrize(
++    ("text", "total"),
++    [
++        ("Roughly 8 travellers. Up to 100 euros each.", 8),  # approximate: the reader abstains
++        ("Il y a 2 personnes qui voyagent. Le groupe compte 4 personnes.", 2),  # a contradiction
++        ("8 d'entre nous veulent un vol direct.", 8),  # the size of a subgroup, taken for the group
++        ("Nous serons 8 ou 9 personnes.", 8),  # two possible totals
++    ],
++)
++def test_a_single_profile_cannot_vouch_for_its_own_total(text, total):
++    request = one_group(total)
++    assert read_total(text).value is None  # nothing in the text says the total
++    assert not profile_sizes_written(request, text)
++    assert travellers_provenance(request, text) == "model_only"
++
++
++def test_two_profiles_whose_sizes_the_text_writes_still_corroborate_their_sum():
++    profiles = [
++        {"profile_id": "a", "traveller_count": 5},
++        {"profile_id": "b", "traveller_count": 2},
++    ]
++    request = draft({**BASE, "travellers": 7, "profiles": profiles})
++    text = "5 personnes : sans Orvalis. 2 personnes : sans Northstar."
++    assert read_total(text).value is None  # the reader alone does not say 7
++    assert profile_sizes_written(request, text)
++    assert travellers_provenance(request, text) == "derived"
++
++
++@pytest.mark.parametrize(
++    "text",
++    [
++        "Tokyo, 2 nuits puis 3 jours sur place.",
++        "Tokyo, 2 € puis 3 euros.",
++        "Vol à 2 heures, retour à 3 h.",
++        "Tokyo, départ le 2 mars, retour le 3 avril.",
++    ],
++)
++def test_sizes_written_as_durations_amounts_hours_or_dates_do_not_count(text):
++    profiles = [
++        {"profile_id": "a", "traveller_count": 2},
++        {"profile_id": "b", "traveller_count": 3},
++    ]
++    request = draft({**BASE, "travellers": 5, "profiles": profiles})
++    assert not profile_sizes_written(request, text)
++    assert travellers_provenance(request, text) == "model_only"
++
++
++@pytest.mark.xfail(
++    strict=True,
++    reason="known limit: the count of numbers does not look at what a number counts; the next "
++    "step attaches the sizes to the groups",
++)
++def test_sizes_written_for_other_things_should_not_count():
++    profiles = [
++        {"profile_id": "a", "traveller_count": 2},
++        {"profile_id": "b", "traveller_count": 3},
++    ]
++    request = draft({**BASE, "travellers": 5, "profiles": profiles})
++    assert travellers_provenance(request, "Tokyo, il nous faut 2 chambres et 3 valises.") == (
++        "model_only"
++    )
++
++
+ # --- a profile is a subgroup: it is completed, never overwritten ---------------------------------------
+ 
+ PARTIAL = {
+@@ -473,6 +545,16 @@
+     assert "Je n'ai pas trouvé" not in stderr(command)
+ 
+ 
++def test_a_single_group_profile_does_not_hide_a_total_only_the_model_gave():
++    group = [{"profile_id": "groupe", "traveller_count": 8}]
++    model = {**ROUTE, "travellers": 8, "profiles": group}
++    text = "Roughly 8 travellers, from Lyon to Alger, 500 € par personne."
++    result, command = loop(text, [ROUND_1, ROUND_2, "o"], Scripted(model))
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert "(proposition : 8)" in stderr(command)  # asked back: the profile does not corroborate it
++    assert command.summary_notes == {}  # the person said it
++
++
+ def test_a_partial_profile_is_completed_in_the_real_loop_and_keeps_its_constraint():
+     model = {
+         **ROUTE,
+@@ -562,3 +644,16 @@
+     code, _, err = command_run(monkeypatch, model, "Nous sommes 8 pour Tokyo")
+     assert code == 0, err
+     assert "- voyageurs : 8\n" in err
++
++
++def test_yes_stops_when_only_a_single_group_profile_corroborates_the_total(monkeypatch):
++    group = [{"profile_id": "groupe", "traveller_count": 8}]
++    model = {**TOKYO, "travellers": 8, "profiles": group}
++    code, out, err = command_run(monkeypatch, model, "Tokyo, roughly 8 travellers")
++    document = json.loads(out)
++    assert code == validate_status_document(document) == 2
++    assert (document["status"], document["missing_fields"]) == (
++        "needs_clarification",
++        ["travellers"],
++    )
++    assert "Demande comprise" not in err

@@ -1,0 +1,908 @@
+{
+  "samples": 15,
+  "request_exact_match": 0.8666666666666667,
+  "field_exact_match": {
+    "destination": 1.0,
+    "travellers": 1.0,
+    "budget_per_person": 1.0,
+    "indicative_budget_per_person": 1.0,
+    "currency": 1.0,
+    "departure_after": 1.0,
+    "arrival_before": 0.9333333333333333,
+    "direct_flight": 1.0,
+    "excluded_suppliers": 1.0,
+    "profiles": 0.9333333333333333,
+    "origin": 1.0,
+    "trip_type": 1.0,
+    "departure_before": 1.0,
+    "return_after": 1.0,
+    "return_before": 0.9333333333333333
+  },
+  "profile_count_exact_match": 1.0,
+  "profile_traveller_counts_exact_match": 1.0,
+  "profile_constraints_exact_match": 0.9333333333333333,
+  "profile_exact_match": 0.9333333333333333,
+  "provider": "ollama",
+  "model": "qwen2.5-7b-coalition-s0",
+  "successful_calls": 15,
+  "failed_calls": 0,
+  "mean_latency_ms": 16352.20168333035,
+  "p50_latency_ms": 13873.194584040903,
+  "p95_latency_ms": 28567.651416989975,
+  "errors": [],
+  "status_exact_match": 1.0,
+  "status_confusion_matrix": {
+    "invalid": {
+      "invalid": 1,
+      "needs_clarification": 0,
+      "ready": 0,
+      "extraction_error": 0
+    },
+    "needs_clarification": {
+      "invalid": 0,
+      "needs_clarification": 11,
+      "ready": 0,
+      "extraction_error": 0
+    },
+    "ready": {
+      "invalid": 0,
+      "needs_clarification": 0,
+      "ready": 3,
+      "extraction_error": 0
+    },
+    "extraction_error": {
+      "invalid": 0,
+      "needs_clarification": 0,
+      "ready": 0,
+      "extraction_error": 0
+    }
+  },
+  "clarification_metrics": {
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "invalid_request_metrics": {
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "examples": [
+    {
+      "id": "test-0166",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Amman",
+        "travellers": 4,
+        "budget_per_person": null,
+        "indicative_budget_per_person": "640",
+        "currency": "EUR",
+        "departure_after": "2027-06-25",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Nairobi",
+        "trip_type": "round_trip",
+        "departure_before": "2027-06-25",
+        "return_after": null,
+        "return_before": "2027-07-13"
+      },
+      "actual": {
+        "destination": "Amman",
+        "travellers": 4,
+        "budget_per_person": null,
+        "indicative_budget_per_person": "640",
+        "currency": "EUR",
+        "departure_after": "2027-06-25",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Nairobi",
+        "trip_type": "round_trip",
+        "departure_before": "2027-06-25",
+        "return_after": null,
+        "return_before": "2027-07-12"
+      },
+      "latency_ms": 13873.194584040903
+    },
+    {
+      "id": "test-0167",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "Bologne",
+        "travellers": 11,
+        "budget_per_person": "450",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-11-14",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Grenoble",
+        "trip_type": "round_trip",
+        "departure_before": "2028-11-21",
+        "return_after": "2028-12-06",
+        "return_before": "2028-12-12"
+      },
+      "actual": {
+        "destination": "Bologne",
+        "travellers": 11,
+        "budget_per_person": "450",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-11-14",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Grenoble",
+        "trip_type": "round_trip",
+        "departure_before": "2028-11-21",
+        "return_after": "2028-12-06",
+        "return_before": "2028-12-12"
+      },
+      "latency_ms": 15018.887166981585
+    },
+    {
+      "id": "test-0168",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Amman",
+        "travellers": null,
+        "budget_per_person": "400",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2027-09-13",
+        "arrival_before": null,
+        "direct_flight": "preferred",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Tamanrasset",
+        "trip_type": "one_way",
+        "departure_before": "2027-09-24",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Amman",
+        "travellers": null,
+        "budget_per_person": "400",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2027-09-13",
+        "arrival_before": null,
+        "direct_flight": "preferred",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Tamanrasset",
+        "trip_type": "one_way",
+        "departure_before": "2027-09-24",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 12726.988499984145
+    },
+    {
+      "id": "test-0169",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Marseille",
+        "travellers": null,
+        "budget_per_person": "1200",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-04-05",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "Pacific Wings",
+          "Vento Air"
+        ],
+        "profiles": [],
+        "origin": "Bordj Bou Arréridj",
+        "trip_type": "round_trip",
+        "departure_before": "2028-04-05",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Marseille",
+        "travellers": null,
+        "budget_per_person": "1200",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-04-05",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "Pacific Wings",
+          "Vento Air"
+        ],
+        "profiles": [],
+        "origin": "Bordj Bou Arréridj",
+        "trip_type": "round_trip",
+        "departure_before": "2028-04-05",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 13712.171582970768
+    },
+    {
+      "id": "test-0170",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Grenoble",
+        "travellers": 1,
+        "budget_per_person": "100",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-02-27",
+        "arrival_before": "2028-02-29",
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "Vento Air"
+        ],
+        "profiles": [],
+        "origin": "Tallinn",
+        "trip_type": null,
+        "departure_before": "2028-02-27",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Grenoble",
+        "travellers": 1,
+        "budget_per_person": "100",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-02-27",
+        "arrival_before": "2028-02-29",
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "Vento Air"
+        ],
+        "profiles": [],
+        "origin": "Tallinn",
+        "trip_type": null,
+        "departure_before": "2028-02-27",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 13741.061875014566
+    },
+    {
+      "id": "test-0171",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Marseille",
+        "travellers": 3,
+        "budget_per_person": "1000",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [
+          "Vento Air",
+          "Aurora Lines"
+        ],
+        "profiles": [],
+        "origin": "Alger",
+        "trip_type": "round_trip",
+        "departure_before": null,
+        "return_after": "2027-03-11",
+        "return_before": "2027-03-11"
+      },
+      "actual": {
+        "destination": "Marseille",
+        "travellers": 3,
+        "budget_per_person": "1000",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [
+          "Vento Air",
+          "Aurora Lines"
+        ],
+        "profiles": [],
+        "origin": "Alger",
+        "trip_type": "round_trip",
+        "departure_before": null,
+        "return_after": "2027-03-11",
+        "return_before": "2027-03-11"
+      },
+      "latency_ms": 12943.07929102797
+    },
+    {
+      "id": "test-0172",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "Tbilissi",
+        "travellers": 1,
+        "budget_per_person": "1200",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-10-07",
+        "arrival_before": null,
+        "direct_flight": "preferred",
+        "excluded_suppliers": [
+          "Atlas Jet"
+        ],
+        "profiles": [],
+        "origin": "Marseille",
+        "trip_type": "round_trip",
+        "departure_before": "2028-10-07",
+        "return_after": "2028-10-28",
+        "return_before": "2028-10-28"
+      },
+      "actual": {
+        "destination": "Tbilissi",
+        "travellers": 1,
+        "budget_per_person": "1200",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-10-07",
+        "arrival_before": null,
+        "direct_flight": "preferred",
+        "excluded_suppliers": [
+          "Atlas Jet"
+        ],
+        "profiles": [],
+        "origin": "Marseille",
+        "trip_type": "round_trip",
+        "departure_before": "2028-10-07",
+        "return_after": "2028-10-28",
+        "return_before": "2028-10-28"
+      },
+      "latency_ms": 14571.217791060917
+    },
+    {
+      "id": "test-0173",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Lyon",
+        "travellers": 2,
+        "budget_per_person": null,
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-02-23",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Nairobi",
+        "trip_type": "round_trip",
+        "departure_before": "2028-02-23",
+        "return_after": "2028-02-26",
+        "return_before": "2028-02-28"
+      },
+      "actual": {
+        "destination": "Lyon",
+        "travellers": 2,
+        "budget_per_person": null,
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-02-23",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Nairobi",
+        "trip_type": "round_trip",
+        "departure_before": "2028-02-23",
+        "return_after": "2028-02-26",
+        "return_before": "2028-02-28"
+      },
+      "latency_ms": 15033.16745790653
+    },
+    {
+      "id": "test-0174",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Limoges",
+        "travellers": 10,
+        "budget_per_person": "90",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": "2027-12-10",
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [
+          {
+            "profile_id": "groupe-1",
+            "traveller_count": 8,
+            "budget_per_person": null,
+            "departure_after": null,
+            "arrival_before": "2027-12-06",
+            "direct_flight": null,
+            "excluded_suppliers": null,
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          },
+          {
+            "profile_id": "groupe-2",
+            "traveller_count": 2,
+            "budget_per_person": null,
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": null,
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          }
+        ],
+        "origin": "Dijon",
+        "trip_type": null,
+        "departure_before": null,
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Limoges",
+        "travellers": 10,
+        "budget_per_person": "90",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": "2027-12-06",
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [
+          {
+            "profile_id": "groupe-1",
+            "traveller_count": 8,
+            "budget_per_person": null,
+            "departure_after": null,
+            "arrival_before": "2027-12-06",
+            "direct_flight": null,
+            "excluded_suppliers": null,
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          },
+          {
+            "profile_id": "groupe-2",
+            "traveller_count": 2,
+            "budget_per_person": null,
+            "departure_after": null,
+            "arrival_before": "2027-12-10",
+            "direct_flight": null,
+            "excluded_suppliers": null,
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          }
+        ],
+        "origin": "Dijon",
+        "trip_type": null,
+        "departure_before": null,
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 26604.107999941334
+    },
+    {
+      "id": "test-0175",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Lyon",
+        "travellers": 12,
+        "budget_per_person": null,
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [],
+        "profiles": [
+          {
+            "profile_id": "family-1",
+            "traveller_count": 3,
+            "budget_per_person": "150",
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": null,
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          },
+          {
+            "profile_id": "family-2",
+            "traveller_count": 5,
+            "budget_per_person": "180",
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": null,
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          },
+          {
+            "profile_id": "family-3",
+            "traveller_count": 4,
+            "budget_per_person": "400",
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": null,
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          }
+        ],
+        "origin": "Amman",
+        "trip_type": null,
+        "departure_before": null,
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Lyon",
+        "travellers": 12,
+        "budget_per_person": null,
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [],
+        "profiles": [
+          {
+            "profile_id": "family-1",
+            "traveller_count": 3,
+            "budget_per_person": "150",
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": null,
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          },
+          {
+            "profile_id": "family-2",
+            "traveller_count": 5,
+            "budget_per_person": "180",
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": null,
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          },
+          {
+            "profile_id": "family-3",
+            "traveller_count": 4,
+            "budget_per_person": "400",
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": null,
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          }
+        ],
+        "origin": "Amman",
+        "trip_type": null,
+        "departure_before": null,
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 28567.651416989975
+    },
+    {
+      "id": "test-0176",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Saint-Denis",
+        "travellers": 4,
+        "budget_per_person": "90",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2029-01-17",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Grenoble",
+        "trip_type": null,
+        "departure_before": "2029-01-17",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Saint-Denis",
+        "travellers": 4,
+        "budget_per_person": "90",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2029-01-17",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Grenoble",
+        "trip_type": null,
+        "departure_before": "2029-01-17",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 13834.157834062353
+    },
+    {
+      "id": "test-0177",
+      "expected_status": "invalid",
+      "actual_status": "invalid",
+      "expected": {
+        "destination": "Tbilissi",
+        "travellers": 2,
+        "budget_per_person": "800",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2029-03-23",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Lyon",
+        "trip_type": "one_way",
+        "departure_before": "2029-03-20",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Tbilissi",
+        "travellers": 2,
+        "budget_per_person": "800",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2029-03-23",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Lyon",
+        "trip_type": "one_way",
+        "departure_before": "2029-03-20",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 12177.716000005603
+    },
+    {
+      "id": "test-0178",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Kuala Lumpur",
+        "travellers": 8,
+        "budget_per_person": "200",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [
+          "Medina Air"
+        ],
+        "profiles": [],
+        "origin": "Lyon",
+        "trip_type": "round_trip",
+        "departure_before": null,
+        "return_after": "2027-06-18",
+        "return_before": "2027-06-18"
+      },
+      "actual": {
+        "destination": "Kuala Lumpur",
+        "travellers": 8,
+        "budget_per_person": "200",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [
+          "Medina Air"
+        ],
+        "profiles": [],
+        "origin": "Lyon",
+        "trip_type": "round_trip",
+        "departure_before": null,
+        "return_after": "2027-06-18",
+        "return_before": "2027-06-18"
+      },
+      "latency_ms": 14644.604875007644
+    },
+    {
+      "id": "test-0179",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "Cape Town",
+        "travellers": 5,
+        "budget_per_person": "90",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2027-09-01",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [
+          {
+            "profile_id": "groupe-1",
+            "traveller_count": 3,
+            "budget_per_person": null,
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": [
+              "Horizon Sud"
+            ],
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          },
+          {
+            "profile_id": "groupe-2",
+            "traveller_count": 2,
+            "budget_per_person": null,
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": [
+              "Polaris"
+            ],
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          }
+        ],
+        "origin": "Marrakech",
+        "trip_type": "one_way",
+        "departure_before": "2027-09-30",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Cape Town",
+        "travellers": 5,
+        "budget_per_person": "90",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2027-09-01",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [
+          {
+            "profile_id": "groupe-1",
+            "traveller_count": 3,
+            "budget_per_person": null,
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": [
+              "Horizon Sud"
+            ],
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          },
+          {
+            "profile_id": "groupe-2",
+            "traveller_count": 2,
+            "budget_per_person": null,
+            "departure_after": null,
+            "arrival_before": null,
+            "direct_flight": null,
+            "excluded_suppliers": [
+              "Polaris"
+            ],
+            "departure_before": null,
+            "return_after": null,
+            "return_before": null
+          }
+        ],
+        "origin": "Marrakech",
+        "trip_type": "one_way",
+        "departure_before": "2027-09-30",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 27839.6457079798
+    },
+    {
+      "id": "test-0180",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": null,
+        "travellers": 3,
+        "budget_per_person": "525",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Alger",
+        "trip_type": null,
+        "departure_before": null,
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": null,
+        "travellers": 3,
+        "budget_per_person": "525",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Alger",
+        "trip_type": null,
+        "departure_before": null,
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 9995.373166981153
+    }
+  ],
+  "run": {
+    "run_id": "3d06cc85-fe7c-4dc2-bce6-23f377e1bc66",
+    "recorded_at_utc": "2026-12-10T02:33:38.013927+00:00",
+    "task": "request_extraction",
+    "code": {
+      "commit": "e28321315d00d52ef0313c4fb7b6e2b4f753c0cf",
+      "working_tree_dirty": true
+    },
+    "dataset": {
+      "path": "/Users/mac/Desktop/technique-ia-tp/finetuning/results/blocks_tuned_test_v0.2.1_seed0/chunks/block-11.jsonl",
+      "version": "unversioned",
+      "sha256": "8857dd11e52c5c6d050ea98270a9e3686c7e7a924a68dc8d0a38837792b8b3e0",
+      "manifest": {
+        "version": "unversioned",
+        "manifest_path": null
+      }
+    },
+    "configuration": {
+      "provider": "ollama",
+      "model": "qwen2.5-7b-coalition-s0",
+      "model_digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
+      "prompt_version": "travel-request-extraction-v3",
+      "schema_transport": "all-keys-required-v1",
+      "inference_parameters": {
+        "temperature": 0.0,
+        "stream": false,
+        "seed": 0
+      },
+      "timeout_seconds": 300.0
+    },
+    "status": "completed"
+  }
+}

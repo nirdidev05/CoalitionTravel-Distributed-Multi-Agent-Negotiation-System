@@ -1,0 +1,179 @@
+--- a/Multi-Agent/coalition_travel/application/clarification.py
++++ b/Multi-Agent/coalition_travel/application/clarification.py
+@@ -80,6 +80,14 @@
+     r"|\bsingle trip\s*(?:[.!;,]|$)|\bnot coming back\s*(?:[.!;,]|$)"
+     r"|\b(?:don t|do not|dont) need a return\b"
+ )
++# "Séjour du 17 au 21 décembre", "Vacances du X au Y": a range introduced by a stay word, and not by a
++# departure word ("voyage : départ du 3 au 5 mars" is a departure window). Its end is the return.
++_STAY_RANGE = re.compile(
++    r"\b(?:sejour|vacances|voyage|trip|holiday|vacation|stay)\b"
++    r"(?:(?!\b(?:depart\w*|part(?:ir|ons|ez|ent|s)?|leave|leaving|decoll\w*)\b)[^.;!?\n]){0,25}?"
++    r"\b(?:du|from|entre|between)\b"
++    r"(?P<span>[^.;!?\n]{0,40}?\b(?:au|to|et|and)\b[^.;!?\n]{0,40})"
++)
+ _DEPARTURE_WINDOW = ("departure_after", "departure_before")
+ _RETURN_WINDOW = ("return_after", "return_before")
+ _DATE_FIELDS = ("departure_after", "departure_before", "return_after", "return_before",
+@@ -162,20 +170,35 @@
+     return None
+ 
+ 
++def _stay_end_dates(text: str, reference_date: date) -> set[date]:
++    """The end date of each stay range of the text ("séjour du 17 au 21 décembre" gives the 21st)."""
++    ends = set()
++    for match in _STAY_RANGE.finditer(normalise(text)):
++        found = find_dates(match.group("span"), reference_date)
++        if found:
++            ends.add(found[-1])
++    return ends
++
++
+ def _states_trip_type(draft: TravelRequestDraft, text: str, reference_date: date) -> bool:
+     """True when the text gives a basis for the trip type the model returned.
+ 
+-    A cue of the text is a basis (``find_trip_type``). Without a cue, a ``round_trip`` is still
+-    supported by a return date the text states: "a stated return date makes it a round trip" (rule R1
+-    of the annotation guide), as in "Séjour du 17 au 21 décembre". A one-way trip with a return date
+-    is a conflict that the person is asked about, never settled here.
++    A cue of the text (``find_trip_type``) is a basis only if it says what the model says. A cue that
++    says the opposite ("un seul sens" with a ``round_trip``) is a contradiction: the value is removed
++    and the person is asked, the model's is never kept.
++
++    Without a cue, a ``round_trip`` is supported by a stated return date, the end of a stay range
++    ("Séjour du 17 au 21 décembre"; rule R1 of the annotation guide). A date that is merely written in
++    the text (a departure, a meeting) does not make a return. A one-way trip with a return date is a
++    conflict that the person is asked about, never settled here.
+     """
+-    if find_trip_type(text) is not None:
+-        return True
++    cue = find_trip_type(text)
++    if cue is not None:
++        return cue == draft.trip_type
+     if draft.trip_type != "round_trip":
+         return False
+-    stated = set(find_dates(text, reference_date))
+-    return any(day in stated for day in (draft.return_after, draft.return_before) if day)
++    ends = _stay_end_dates(text, reference_date)
++    return any(day in ends for day in (draft.return_after, draft.return_before) if day)
+ 
+ 
+ def _count(token: str) -> int | None:
+--- a/tests/test_trip_type.py
++++ b/tests/test_trip_type.py
+@@ -196,6 +196,115 @@
+     assert result.trip_type == "one_way"
+ 
+ 
++# --- a cue that says the opposite is a contradiction: the person is asked (review of 2026-12-08) -----------
++
++
++@pytest.mark.parametrize(
++    ("text", "model"),
++    [
++        ("Un seul sens, merci. Cracovie Sétif, le 17 décembre 2027.", "round_trip"),
++        ("Nous faisons un aller-retour. Cracovie Sétif, le 17 décembre 2027.", "one_way"),
++        ("Aller simple Cracovie Sétif, le 17 décembre 2027.", "round_trip"),
++        ("Seulement l'aller. Cracovie Sétif, le 17 décembre 2027.", "round_trip"),
++        ("A/R Cracovie Sétif, le 17 décembre 2027.", "one_way"),
++        ("Nous rentrons le 21 décembre 2027. Cracovie Sétif.", "one_way"),
++    ],
++)
++def test_a_cue_that_contradicts_the_model_removes_its_value(text, model):
++    assert grounded(text, trip_type=model).trip_type is None
++
++
++@pytest.mark.parametrize(
++    ("text", "model"),
++    [
++        ("Un seul sens, merci. Cracovie Sétif, le 17 décembre 2027.", "one_way"),
++        ("Aller-retour Cracovie Sétif, le 17 décembre 2027.", "round_trip"),
++        ("Nous rentrons le 21 décembre 2027. Cracovie Sétif.", "round_trip"),
++    ],
++)
++def test_a_cue_that_agrees_with_the_model_keeps_its_value(text, model):
++    assert grounded(text, trip_type=model).trip_type == model
++
++
++@pytest.mark.xfail(
++    strict=True,
++    reason="the negation is not read yet, so the contradiction rule also asks about a correct "
++    "round_trip (a separate step)",
++)
++@pytest.mark.parametrize(
++    "text",
++    [
++        "Je ne veux pas d'aller simple.",
++        "Ce n'est pas un aller simple : on rentre aussi.",
++        "Pas de vol aller simple, on veut revenir.",
++    ],
++)
++def test_a_correct_round_trip_is_kept_when_the_one_way_trip_is_negated(text):
++    result = grounded(text + " Cracovie Sétif, le 17 décembre 2027.", trip_type="round_trip")
++    assert result.trip_type == "round_trip"
++
++
++# --- a date written in the text is not a return date (review of 2026-12-08) ---------------------------------
++
++
++@pytest.mark.parametrize(
++    ("text", "return_date"),
++    [
++        # the departure date, written in the text, put in the return window by the model
++        ("Pour 4 voyageurs, Cracovie Sétif, départ le 17 décembre 2027.", "2027-12-17"),
++        # a meeting, not a return
++        ("Réunion à Sétif le 21 décembre 2027. Départ le 17 décembre 2027.", "2027-12-21"),
++        # a departure window, not a stay
++        ("Cracovie Sétif. Départ possible du 17 au 21 décembre 2027.", "2027-12-21"),
++        ("Voyage : départ du 17 au 21 décembre 2027, Cracovie Sétif.", "2027-12-21"),
++        # a stay range, but the model took its start for the return
++        (STAY, "2027-12-17"),
++        # a stay word and a single date is not a range
++        ("Cracovie Sétif. Séjour le 21 décembre 2027.", "2027-12-21"),
++    ],
++)
++def test_a_date_that_is_not_the_end_of_a_stay_does_not_support_a_round_trip(text, return_date):
++    result = grounded(
++        text, trip_type="round_trip", departure_after="2027-12-17", return_after=return_date
++    )
++    assert result.trip_type is None
++
++
++@pytest.mark.parametrize(
++    ("text", "departure", "return_date"),
++    [
++        (STAY, "2027-12-17", "2027-12-21"),
++        (
++            "Cracovie Sétif. Séjour du 2 septembre 2027 au 21 septembre 2027.",
++            "2027-09-02",
++            "2027-09-21",
++        ),
++        (
++            "Cracovie Sétif. Vacances prévues du 11 mars 2028 au 3 avril 2028.",
++            "2028-03-11",
++            "2028-04-03",
++        ),
++        ("Cracovie Sétif. Dates du voyage : du 3 au 19 mars 2028.", "2028-03-03", "2028-03-19"),
++    ],
++)
++def test_the_end_of_a_stay_range_supports_a_round_trip(text, departure, return_date):
++    result = grounded(
++        text, trip_type="round_trip", departure_after=departure, return_after=return_date
++    )
++    assert result.trip_type == "round_trip"
++
++
++@pytest.mark.xfail(
++    strict=True, reason="known limit: find_dates does not read month-first English dates"
++)
++def test_an_english_stay_range_is_not_read_yet():
++    text = "Flights from Cracovie to Setif. Holiday from November 13, 2027 to November 30, 2027."
++    result = grounded(
++        text, trip_type="round_trip", departure_after="2027-11-13", return_after="2027-11-30"
++    )
++    assert result.trip_type == "round_trip"
++
++
+ # --- the dataset's banks and examples --------------------------------------------------------------------
+ 
+ 

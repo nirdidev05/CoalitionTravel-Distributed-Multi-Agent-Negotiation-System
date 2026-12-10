@@ -1,0 +1,24 @@
+{
+  "version": "0.2.1",
+  "supersedes": "0.2.0",
+  "frozen_on": "2026-12-07",
+  "rule": "The data files of this version never change. Any change to the dataset is a new version number (ftbuild/export.py), a new baseline and a new training run.",
+  "system_prompt_sha256": "c075402832cf6e86c383d3b3c2df4712395a6352d605ad1af79db2067bde126d",
+  "policy_signoff": {
+    "accepted": 21,
+    "pending": 0
+  },
+  "files": {
+    "audit_dataset.jsonl": "89a7975ae94e94ee156f82207de0585819438fd3abb2d2411677158d92eee2f0",
+    "eval_test.jsonl": "a9cea80cc8e8517102a7ac065a33aac5dc9c7e3bc12680f8f6c2f366adc7415f",
+    "eval_test_no_policy.jsonl": "a023de678784162ab8f80fb93c1b04c73d263329c986f84d14f5e0608713cc0e",
+    "eval_validation.jsonl": "d35f46fcc11bdfa8964ad79e1a39be1ab52452751f452cac22a724021f4c7804",
+    "regression_real_failures.jsonl": "f54d1eb489b001cb138a9fecd246240f50d1782fadebd72dc082799c8410bf00",
+    "regression_real_failures.messages.jsonl": "8686088db0885d6a1b1c06c66bcfb59f7593e12ae33ce1d622c962dba7c320ae",
+    "test.jsonl": "dcb3c2c509ae312fe1dac559a0970aacf464db808f23a5ed9034e2ebd65ab3f8",
+    "train.jsonl": "7172631133e4546a6ac5278dfc194cb88cb360cd0719e31beb2877ecece0549d",
+    "train_no_policy.jsonl": "7e47867e90bd533c85ea8b9f6b4afc38c50d04577e324d3b110a428cc09de47e",
+    "validation.jsonl": "916005dca8d52937e4d592985409ab90221c86269f89d32381f5ad7298031681",
+    "validation_no_policy.jsonl": "e8398727c9b3824fd3c3e9ef206f514ad22f781ad41f171d8068d5f8e8ec3c45"
+  }
+}

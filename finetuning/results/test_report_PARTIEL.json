@@ -1,0 +1,1442 @@
+{
+  "protocol_sha256": "d9cb95f67b1073eacb5dd7af8f4c7febf38668476fcd4f4845898af5b4f1719c",
+  "dataset": {
+    "path": "data/finetuning/v0.2.1/eval_test.jsonl",
+    "sha256": "a9cea80cc8e8517102a7ac065a33aac5dc9c7e3bc12680f8f6c2f366adc7415f"
+  },
+  "blocks": "16/20",
+  "complete": false,
+  "decisive": {
+    "n": 221,
+    "exact": 181,
+    "exact_wilson": [
+      0.7629346386210092,
+      0.8641739057797826
+    ],
+    "grounded_exact": 181,
+    "per_field": {
+      "destination": {
+        "correct": 219,
+        "n": 221,
+        "wilson": [
+          0.9676097902144517,
+          0.997514707196696
+        ]
+      },
+      "travellers": {
+        "correct": 215,
+        "n": 221,
+        "wilson": [
+          0.9420447679739598,
+          0.9874991028045189
+        ]
+      },
+      "budget_per_person": {
+        "correct": 220,
+        "n": 221,
+        "wilson": [
+          0.9748188547662068,
+          0.9992007993031081
+        ]
+      },
+      "indicative_budget_per_person": {
+        "correct": 219,
+        "n": 221,
+        "wilson": [
+          0.9676097902144517,
+          0.997514707196696
+        ]
+      },
+      "currency": {
+        "correct": 220,
+        "n": 221,
+        "wilson": [
+          0.9748188547662068,
+          0.9992007993031081
+        ]
+      },
+      "departure_after": {
+        "correct": 201,
+        "n": 221,
+        "wilson": [
+          0.8643588081789553,
+          0.9406528693851817
+        ]
+      },
+      "arrival_before": {
+        "correct": 219,
+        "n": 221,
+        "wilson": [
+          0.9676097902144517,
+          0.997514707196696
+        ]
+      },
+      "direct_flight": {
+        "correct": 220,
+        "n": 221,
+        "wilson": [
+          0.9748188547662068,
+          0.9992007993031081
+        ]
+      },
+      "excluded_suppliers": {
+        "correct": 219,
+        "n": 221,
+        "wilson": [
+          0.9676097902144517,
+          0.997514707196696
+        ]
+      },
+      "profiles": {
+        "correct": 217,
+        "n": 221,
+        "wilson": [
+          0.9543946915708277,
+          0.9929394925239854
+        ]
+      },
+      "origin": {
+        "correct": 220,
+        "n": 221,
+        "wilson": [
+          0.9748188547662068,
+          0.9992007993031081
+        ]
+      },
+      "trip_type": {
+        "correct": 218,
+        "n": 221,
+        "wilson": [
+          0.9608564968533381,
+          0.9953728438996424
+        ]
+      },
+      "departure_before": {
+        "correct": 198,
+        "n": 221,
+        "wilson": [
+          0.8486809561869546,
+          0.9296452514026807
+        ]
+      },
+      "return_after": {
+        "correct": 216,
+        "n": 221,
+        "wilson": [
+          0.9481406471631226,
+          0.9902983802735232
+        ]
+      },
+      "return_before": {
+        "correct": 213,
+        "n": 221,
+        "wilson": [
+          0.9302082733069872,
+          0.9815452841551568
+        ]
+      }
+    },
+    "profile_exact": 217,
+    "status_exact": 211,
+    "false_clarifications": 3,
+    "failed_calls": 1,
+    "errors": {
+      "StructuredOutputError": 1
+    },
+    "travellers": {
+      "correct": 215,
+      "omitted": 1,
+      "invented": 1,
+      "wrong": 3,
+      "failed": 1
+    },
+    "families": {
+      "a": {
+        "exact": 40,
+        "n": 48,
+        "wilson": [
+          0.7042217148214244,
+          0.9130448646795889
+        ]
+      },
+      "b": {
+        "exact": 19,
+        "n": 21,
+        "wilson": [
+          0.7108586073515344,
+          0.9734812328017302
+        ]
+      },
+      "d": {
+        "exact": 32,
+        "n": 42,
+        "wilson": [
+          0.6147245600667561,
+          0.8651903583691474
+        ]
+      },
+      "l": {
+        "exact": 25,
+        "n": 28,
+        "wilson": [
+          0.7280414829086315,
+          0.962881633460356
+        ]
+      },
+      "p": {
+        "exact": 22,
+        "n": 28,
+        "wilson": [
+          0.6046141419113311,
+          0.8978753972661142
+        ]
+      },
+      "pref": {
+        "exact": 12,
+        "n": 14,
+        "wilson": [
+          0.600586202762663,
+          0.959906079092351
+        ]
+      },
+      "v": {
+        "exact": 31,
+        "n": 40,
+        "wilson": [
+          0.6249690312905765,
+          0.8768390873572685
+        ]
+      }
+    },
+    "latency_ms": {
+      "median": 13349.140583071858,
+      "p95": 24924.70933299046
+    }
+  },
+  "all": {
+    "n": 240,
+    "exact": 195,
+    "exact_wilson": [
+      0.7583402449727311,
+      0.8568135549109105
+    ],
+    "grounded_exact": 194,
+    "per_field": {
+      "destination": {
+        "correct": 238,
+        "n": 240,
+        "wilson": [
+          0.9701302617499985,
+          0.9977117167335978
+        ]
+      },
+      "travellers": {
+        "correct": 233,
+        "n": 240,
+        "wilson": [
+          0.9410304557528202,
+          0.9858012694052001
+        ]
+      },
+      "budget_per_person": {
+        "correct": 239,
+        "n": 240,
+        "wilson": [
+          0.976779927165666,
+          0.9992641019830456
+        ]
+      },
+      "indicative_budget_per_person": {
+        "correct": 238,
+        "n": 240,
+        "wilson": [
+          0.9701302617499985,
+          0.9977117167335978
+        ]
+      },
+      "currency": {
+        "correct": 239,
+        "n": 240,
+        "wilson": [
+          0.976779927165666,
+          0.9992641019830456
+        ]
+      },
+      "departure_after": {
+        "correct": 219,
+        "n": 240,
+        "wilson": [
+          0.8699448516148746,
+          0.9420581642315325
+        ]
+      },
+      "arrival_before": {
+        "correct": 238,
+        "n": 240,
+        "wilson": [
+          0.9701302617499985,
+          0.9977117167335978
+        ]
+      },
+      "direct_flight": {
+        "correct": 239,
+        "n": 240,
+        "wilson": [
+          0.976779927165666,
+          0.9992641019830456
+        ]
+      },
+      "excluded_suppliers": {
+        "correct": 237,
+        "n": 240,
+        "wilson": [
+          0.9638999951073413,
+          0.9957399327111398
+        ]
+      },
+      "profiles": {
+        "correct": 236,
+        "n": 240,
+        "wilson": [
+          0.9579378178300673,
+          0.9935000593232985
+        ]
+      },
+      "origin": {
+        "correct": 239,
+        "n": 240,
+        "wilson": [
+          0.976779927165666,
+          0.9992641019830456
+        ]
+      },
+      "trip_type": {
+        "correct": 236,
+        "n": 240,
+        "wilson": [
+          0.9579378178300673,
+          0.9935000593232985
+        ]
+      },
+      "departure_before": {
+        "correct": 216,
+        "n": 240,
+        "wilson": [
+          0.8555203940378554,
+          0.9318764698132059
+        ]
+      },
+      "return_after": {
+        "correct": 234,
+        "n": 240,
+        "wilson": [
+          0.9465407402417495,
+          0.9884930355813858
+        ]
+      },
+      "return_before": {
+        "correct": 231,
+        "n": 240,
+        "wilson": [
+          0.9302797670445643,
+          0.9801478567832255
+        ]
+      }
+    },
+    "profile_exact": 236,
+    "status_exact": 228,
+    "false_clarifications": 4,
+    "failed_calls": 1,
+    "errors": {
+      "StructuredOutputError": 1
+    },
+    "travellers": {
+      "correct": 233,
+      "omitted": 1,
+      "invented": 2,
+      "wrong": 3,
+      "failed": 1
+    },
+    "families": {
+      "a": {
+        "exact": 43,
+        "n": 52,
+        "wilson": [
+          0.7026913576409708,
+          0.9061752565403474
+        ]
+      },
+      "b": {
+        "exact": 21,
+        "n": 23,
+        "wilson": [
+          0.7320401874258483,
+          0.9758199957343082
+        ]
+      },
+      "d": {
+        "exact": 35,
+        "n": 46,
+        "wilson": [
+          0.6206486132321092,
+          0.8608782228334073
+        ]
+      },
+      "l": {
+        "exact": 26,
+        "n": 29,
+        "wilson": [
+          0.7361491875205077,
+          0.9641851089287603
+        ]
+      },
+      "p": {
+        "exact": 23,
+        "n": 30,
+        "wilson": [
+          0.5907167369328042,
+          0.8820761191944214
+        ]
+      },
+      "pref": {
+        "exact": 14,
+        "n": 16,
+        "wilson": [
+          0.6397717251782153,
+          0.9650225125737311
+        ]
+      },
+      "v": {
+        "exact": 33,
+        "n": 44,
+        "wilson": [
+          0.6055943351936777,
+          0.8542578623445767
+        ]
+      }
+    },
+    "latency_ms": {
+      "median": 13231.99429147644,
+      "p95": 24131.889666081406
+    }
+  },
+  "burned": {
+    "n": 19,
+    "exact": 14,
+    "exact_wilson": [
+      0.5120844892295056,
+      0.8819358772791221
+    ],
+    "grounded_exact": 13,
+    "per_field": {
+      "destination": {
+        "correct": 19,
+        "n": 19,
+        "wilson": [
+          0.8318207737404363,
+          0.9999999999999999
+        ]
+      },
+      "travellers": {
+        "correct": 18,
+        "n": 19,
+        "wilson": [
+          0.7536126862526763,
+          0.9906480060413981
+        ]
+      },
+      "budget_per_person": {
+        "correct": 19,
+        "n": 19,
+        "wilson": [
+          0.8318207737404363,
+          0.9999999999999999
+        ]
+      },
+      "indicative_budget_per_person": {
+        "correct": 19,
+        "n": 19,
+        "wilson": [
+          0.8318207737404363,
+          0.9999999999999999
+        ]
+      },
+      "currency": {
+        "correct": 19,
+        "n": 19,
+        "wilson": [
+          0.8318207737404363,
+          0.9999999999999999
+        ]
+      },
+      "departure_after": {
+        "correct": 18,
+        "n": 19,
+        "wilson": [
+          0.7536126862526763,
+          0.9906480060413981
+        ]
+      },
+      "arrival_before": {
+        "correct": 19,
+        "n": 19,
+        "wilson": [
+          0.8318207737404363,
+          0.9999999999999999
+        ]
+      },
+      "direct_flight": {
+        "correct": 19,
+        "n": 19,
+        "wilson": [
+          0.8318207737404363,
+          0.9999999999999999
+        ]
+      },
+      "excluded_suppliers": {
+        "correct": 18,
+        "n": 19,
+        "wilson": [
+          0.7536126862526763,
+          0.9906480060413981
+        ]
+      },
+      "profiles": {
+        "correct": 19,
+        "n": 19,
+        "wilson": [
+          0.8318207737404363,
+          0.9999999999999999
+        ]
+      },
+      "origin": {
+        "correct": 19,
+        "n": 19,
+        "wilson": [
+          0.8318207737404363,
+          0.9999999999999999
+        ]
+      },
+      "trip_type": {
+        "correct": 18,
+        "n": 19,
+        "wilson": [
+          0.7536126862526763,
+          0.9906480060413981
+        ]
+      },
+      "departure_before": {
+        "correct": 18,
+        "n": 19,
+        "wilson": [
+          0.7536126862526763,
+          0.9906480060413981
+        ]
+      },
+      "return_after": {
+        "correct": 18,
+        "n": 19,
+        "wilson": [
+          0.7536126862526763,
+          0.9906480060413981
+        ]
+      },
+      "return_before": {
+        "correct": 18,
+        "n": 19,
+        "wilson": [
+          0.7536126862526763,
+          0.9906480060413981
+        ]
+      }
+    },
+    "profile_exact": 19,
+    "status_exact": 17,
+    "false_clarifications": 1,
+    "failed_calls": 0,
+    "errors": {},
+    "travellers": {
+      "correct": 18,
+      "omitted": 0,
+      "invented": 1,
+      "wrong": 0,
+      "failed": 0
+    },
+    "families": {
+      "a": {
+        "exact": 3,
+        "n": 4,
+        "wilson": [
+          0.3006418400969081,
+          0.954412739704631
+        ]
+      },
+      "b": {
+        "exact": 2,
+        "n": 2,
+        "wilson": [
+          0.3423802239546494,
+          1.0
+        ]
+      },
+      "d": {
+        "exact": 3,
+        "n": 4,
+        "wilson": [
+          0.3006418400969081,
+          0.954412739704631
+        ]
+      },
+      "l": {
+        "exact": 1,
+        "n": 1,
+        "wilson": [
+          0.2065493117918027,
+          1.0
+        ]
+      },
+      "p": {
+        "exact": 1,
+        "n": 2,
+        "wilson": [
+          0.09453120463920084,
+          0.9054687953607992
+        ]
+      },
+      "pref": {
+        "exact": 2,
+        "n": 2,
+        "wilson": [
+          0.3423802239546494,
+          1.0
+        ]
+      },
+      "v": {
+        "exact": 2,
+        "n": 4,
+        "wilson": [
+          0.15003898774401986,
+          0.8499610122559802
+        ]
+      }
+    },
+    "latency_ms": {
+      "median": 10081.723083974794,
+      "p95": 20462.13604195509
+    }
+  },
+  "base": null,
+  "paired": null,
+  "validation": {
+    "n": 150,
+    "exact": 133,
+    "exact_wilson": [
+      0.8259972496074807,
+      0.9280257611175121
+    ],
+    "grounded_exact": 133,
+    "per_field": {
+      "destination": {
+        "correct": 148,
+        "n": 150,
+        "wilson": [
+          0.9526930908928354,
+          0.9963358708817246
+        ]
+      },
+      "travellers": {
+        "correct": 144,
+        "n": 150,
+        "wilson": [
+          0.9154865353220313,
+          0.9815408395059774
+        ]
+      },
+      "budget_per_person": {
+        "correct": 148,
+        "n": 150,
+        "wilson": [
+          0.9526930908928354,
+          0.9963358708817246
+        ]
+      },
+      "indicative_budget_per_person": {
+        "correct": 148,
+        "n": 150,
+        "wilson": [
+          0.9526930908928354,
+          0.9963358708817246
+        ]
+      },
+      "currency": {
+        "correct": 148,
+        "n": 150,
+        "wilson": [
+          0.9526930908928354,
+          0.9963358708817246
+        ]
+      },
+      "departure_after": {
+        "correct": 141,
+        "n": 150,
+        "wilson": [
+          0.8899102286718205,
+          0.9681159559462748
+        ]
+      },
+      "arrival_before": {
+        "correct": 148,
+        "n": 150,
+        "wilson": [
+          0.9526930908928354,
+          0.9963358708817246
+        ]
+      },
+      "direct_flight": {
+        "correct": 148,
+        "n": 150,
+        "wilson": [
+          0.9526930908928354,
+          0.9963358708817246
+        ]
+      },
+      "excluded_suppliers": {
+        "correct": 145,
+        "n": 150,
+        "wilson": [
+          0.9243482033720778,
+          0.9856795681925687
+        ]
+      },
+      "profiles": {
+        "correct": 147,
+        "n": 150,
+        "wilson": [
+          0.9428533163078294,
+          0.9931752487300927
+        ]
+      },
+      "origin": {
+        "correct": 147,
+        "n": 150,
+        "wilson": [
+          0.9428533163078294,
+          0.9931752487300927
+        ]
+      },
+      "trip_type": {
+        "correct": 147,
+        "n": 150,
+        "wilson": [
+          0.9428533163078294,
+          0.9931752487300927
+        ]
+      },
+      "departure_before": {
+        "correct": 140,
+        "n": 150,
+        "wilson": [
+          0.8816376443811055,
+          0.9633881435003521
+        ]
+      },
+      "return_after": {
+        "correct": 146,
+        "n": 150,
+        "wilson": [
+          0.933446109051908,
+          0.9895820592493765
+        ]
+      },
+      "return_before": {
+        "correct": 146,
+        "n": 150,
+        "wilson": [
+          0.933446109051908,
+          0.9895820592493765
+        ]
+      }
+    },
+    "profile_exact": 147,
+    "status_exact": 144,
+    "false_clarifications": 1,
+    "failed_calls": 2,
+    "errors": {
+      "StructuredOutputError": 2
+    },
+    "travellers": {
+      "correct": 144,
+      "omitted": 0,
+      "invented": 2,
+      "wrong": 2,
+      "failed": 2
+    },
+    "families": {
+      "a": {
+        "exact": 27,
+        "n": 30,
+        "wilson": [
+          0.7437891726682571,
+          0.9654001115225814
+        ]
+      },
+      "b": {
+        "exact": 14,
+        "n": 14,
+        "wilson": [
+          0.7846891945970195,
+          0.9999999999999999
+        ]
+      },
+      "d": {
+        "exact": 28,
+        "n": 30,
+        "wilson": [
+          0.7867654148312584,
+          0.9815229763754831
+        ]
+      },
+      "l": {
+        "exact": 13,
+        "n": 16,
+        "wilson": [
+          0.5699111883245088,
+          0.9340840098021131
+        ]
+      },
+      "p": {
+        "exact": 14,
+        "n": 19,
+        "wilson": [
+          0.5120844892295056,
+          0.8819358772791221
+        ]
+      },
+      "pref": {
+        "exact": 11,
+        "n": 11,
+        "wilson": [
+          0.7411670300055737,
+          1.0
+        ]
+      },
+      "v": {
+        "exact": 26,
+        "n": 30,
+        "wilson": [
+          0.7031867316460598,
+          0.9469034455288754
+        ]
+      }
+    },
+    "latency_ms": {
+      "median": 15218.761812458979,
+      "p95": 30229.041749960743
+    }
+  },
+  "criteria": {
+    "C1": {
+      "value": "181/221",
+      "threshold": "≥ 0,80",
+      "ok": true,
+      "wilson_lower": 0.7629346386210092
+    },
+    "C4": {
+      "value": 1,
+      "threshold": "≤ 4",
+      "ok": true
+    },
+    "C2": {
+      "value": "non évalué",
+      "ok": null,
+      "why": "modèle de base non mesuré sur ce jeu"
+    },
+    "C3": {
+      "value": "non évalué",
+      "ok": null,
+      "why": "modèle de base non mesuré sur ce jeu"
+    },
+    "C5": {
+      "value": "non évalué",
+      "ok": null,
+      "why": "modèle de base non mesuré sur ce jeu"
+    }
+  },
+  "verdict": "confirmé avec réserve",
+  "examples": {
+    "shown": [
+      {
+        "id": "test-0007",
+        "case_type": "b_vague",
+        "exact": true,
+        "text": "Bonjour, j'ai besoin d'aide pour un voyage. En partance de Kuala Lumpur vers Porto. Pas de retour après le 27/03/2028. Aller et retour inclus. Départ prévu le jeudi 17 février. Nous cherchons les meilleurs tarifs. On part à six. Je ne tiens pas particulièrement au vol direct.",
+        "wrong_fields": {},
+        "error": null
+      },
+      {
+        "id": "test-0016",
+        "case_type": "b_foreign",
+        "exact": true,
+        "text": "En partance de Marrakech vers Alger. Départ souhaité : 31 juillet 2028. 200 $ par personne. On sera 7. Pas besoin que ce soit direct. Aller et retour inclus.",
+        "wrong_fields": {},
+        "error": null
+      },
+      {
+        "id": "test-0019",
+        "case_type": "b_pp",
+        "exact": true,
+        "text": "J'ai une demande de voyage. Pas besoin que ce soit direct. Nous partons après-demain. Retour souhaité : 3 mars. Gdansk-Marseille. On voudrait un aller et retour. Budget maximum : 520 eur par voyageur. Surtout pas Polaris. Douze cousins. Dites-moi ce que vous trouvez.",
+        "wrong_fields": {},
+        "error": null
+      },
+      {
+        "id": "test-0020",
+        "case_type": "l_route_formats",
+        "exact": false,
+        "text": "J'ai une demande de voyage. On sera 2. En partance de Gdansk vers Reykjavik. On ne prendra pas de vol avec correspondance. Budget maximum : 150,00 euros par voyageur. On ne peut pas partir après le 25 avril.",
+        "wrong_fields": {
+          "departure_before": {
+            "expected": "2029-04-25",
+            "actual": "2028-04-25"
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "test-0027",
+        "case_type": "p_budget_split",
+        "exact": false,
+        "text": "J'ai une demande de voyage. Besoin de voyager de Tamanrasset à Bologne. On voudrait un aller et retour. 4 collègues à 400 euros max chacun, 2 stagiaires à 180 eur max chacun. On ne peut pas rentrer après le 5 déc. 2028. Direct de préférence, sans que ce soit obligatoire. Surtout pas Atlas Jet ni Sky-Lark. Plutôt un départ en octobre 2028.",
+        "wrong_fields": {
+          "return_before": {
+            "expected": "2028-12-05",
+            "actual": "2028-12-04"
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "test-0031",
+        "case_type": "d_relative",
+        "exact": false,
+        "text": "Besoin de voyager de Porto à Nairobi. Aller et retour inclus. Pas plus de 500 euros par personne. Départ pour après-demain. Une famille de cinq, on part ensemble. Pour trois nuits sur place. Pas besoin que ce soit direct. Dites-moi ce que vous trouvez.",
+        "wrong_fields": {
+          "return_after": {
+            "expected": "2027-01-02",
+            "actual": "2027-01-03"
+          },
+          "return_before": {
+            "expected": "2027-01-02",
+            "actual": "2027-01-03"
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "test-0037",
+        "case_type": "d_impossible",
+        "exact": false,
+        "text": "J'ai une demande de voyage. En partance d'Amman vers Alger. On part à 2. Surtout pas Atlas Jet. Aller et retour inclus. Direct de préférence, sans que ce soit obligatoire. Retour prévu le 30 octobre. Pas plus de 500 EUR par personne. Départ souhaité : 30/02/2027. Dites-moi ce que vous trouvez.",
+        "wrong_fields": {
+          "destination": {
+            "expected": "Alger",
+            "actual": null
+          },
+          "travellers": {
+            "expected": 2,
+            "actual": null
+          },
+          "budget_per_person": {
+            "expected": 500,
+            "actual": null
+          },
+          "indicative_budget_per_person": {
+            "expected": null,
+            "actual": null
+          },
+          "currency": {
+            "expected": "EUR",
+            "actual": null
+          },
+          "departure_after": {
+            "expected": null,
+            "actual": null
+          },
+          "arrival_before": {
+            "expected": null,
+            "actual": null
+          },
+          "direct_flight": {
+            "expected": "preferred",
+            "actual": null
+          },
+          "excluded_suppliers": {
+            "expected": [
+              "Atlas Jet"
+            ],
+            "actual": null
+          },
+          "profiles": {
+            "expected": [],
+            "actual": null
+          },
+          "origin": {
+            "expected": "Amman",
+            "actual": null
+          },
+          "trip_type": {
+            "expected": "round_trip",
+            "actual": null
+          },
+          "departure_before": {
+            "expected": null,
+            "actual": null
+          },
+          "return_after": {
+            "expected": "2028-10-30",
+            "actual": null
+          },
+          "return_before": {
+            "expected": "2028-10-30",
+            "actual": null
+          }
+        },
+        "error": "StructuredOutputError"
+      },
+      {
+        "id": "test-0041",
+        "case_type": "a_missing_one",
+        "exact": false,
+        "text": "Au départ de Nairobi. On sera 2. Budget maximum : 205,00 euros par voyageur. Autre précision : retour prévu le 2028-09-12. Aller et retour inclus. Départ prévu le 26/08.",
+        "wrong_fields": {
+          "destination": {
+            "expected": null,
+            "actual": "Nairobi"
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "test-0043",
+        "case_type": "a_neg_direct",
+        "exact": false,
+        "text": "Bonjour, j'ai besoin d'aide pour un voyage. En partance de Batna vers Marrakech. On n'a pas besoin du retour. Pas plus de 400 eur par personne. On part à 4. Je ne veux pas de vol avec escale. Plutôt samedi prochain pour partir.",
+        "wrong_fields": {
+          "departure_after": {
+            "expected": "2028-05-20",
+            "actual": "2028-05-16"
+          },
+          "departure_before": {
+            "expected": "2028-05-20",
+            "actual": "2028-05-16"
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "test-0049",
+        "case_type": "v_arith",
+        "exact": false,
+        "text": "Séville-Limoges. Aller et retour inclus. Plutôt vendredi prochain pour partir. Pas plus de 120,50 eur par personne. Retour souhaité : 15 mai 2027. Il y a 4 adultes et 2 enfants dans le groupe, les enfants ont 13 et 12 ans. Et je ne veux pas de vol avec escale.",
+        "wrong_fields": {
+          "departure_after": {
+            "expected": "2027-04-30",
+            "actual": null
+          },
+          "departure_before": {
+            "expected": "2027-04-30",
+            "actual": null
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "test-0051",
+        "case_type": "a_neg_direct",
+        "exact": false,
+        "text": "Mon père et moi, on part ensemble. Nous partons la semaine prochaine. Budget maximum : 250 € par voyageur. On n'a pas besoin du retour. Besoin de voyager de Limoges à Tamanrasset. Je ne tiens pas particulièrement au vol direct.",
+        "wrong_fields": {
+          "departure_after": {
+            "expected": "2028-01-03",
+            "actual": "2028-01-04"
+          },
+          "departure_before": {
+            "expected": "2028-01-09",
+            "actual": "2028-01-10"
+          }
+        },
+        "error": null
+      }
+    ],
+    "all_failures": [
+      {
+        "id": "test-0020",
+        "case_type": "l_route_formats",
+        "wrong_fields": [
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0027",
+        "case_type": "p_budget_split",
+        "wrong_fields": [
+          "return_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0031",
+        "case_type": "d_relative",
+        "wrong_fields": [
+          "return_after",
+          "return_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0037",
+        "case_type": "d_impossible",
+        "wrong_fields": [
+          "arrival_before",
+          "budget_per_person",
+          "currency",
+          "departure_after",
+          "departure_before",
+          "destination",
+          "direct_flight",
+          "excluded_suppliers",
+          "indicative_budget_per_person",
+          "origin",
+          "profiles",
+          "return_after",
+          "return_before",
+          "travellers",
+          "trip_type"
+        ],
+        "error": "StructuredOutputError"
+      },
+      {
+        "id": "test-0041",
+        "case_type": "a_missing_one",
+        "wrong_fields": [
+          "destination"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0043",
+        "case_type": "a_neg_direct",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0049",
+        "case_type": "v_arith",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0051",
+        "case_type": "a_neg_direct",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0056",
+        "case_type": "a_missing_one",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before",
+          "return_after",
+          "return_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0057",
+        "case_type": "d_open",
+        "wrong_fields": [
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0060",
+        "case_type": "d_relative",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0063",
+        "case_type": "l_alias_code",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0065",
+        "case_type": "v_singular",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0082",
+        "case_type": "d_impossible",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0093",
+        "case_type": "a_contradiction",
+        "wrong_fields": [
+          "trip_type"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0106",
+        "case_type": "d_month",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before",
+          "return_after",
+          "return_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0107",
+        "case_type": "v_correction",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0109",
+        "case_type": "p_supplier_split",
+        "wrong_fields": [
+          "profiles",
+          "travellers"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0112",
+        "case_type": "pref_suppliers",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0113",
+        "case_type": "p_same_needs",
+        "wrong_fields": [
+          "travellers"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0114",
+        "case_type": "v_distractor",
+        "wrong_fields": [
+          "return_before",
+          "trip_type"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0115",
+        "case_type": "d_month",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0123",
+        "case_type": "v_distractor",
+        "wrong_fields": [
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0124",
+        "case_type": "p_three_groups",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0126",
+        "case_type": "p_supplier_split",
+        "wrong_fields": [
+          "excluded_suppliers"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0136",
+        "case_type": "d_fuzzy",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0138",
+        "case_type": "d_open",
+        "wrong_fields": [
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0141",
+        "case_type": "l_destination_missing",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0143",
+        "case_type": "v_oor",
+        "wrong_fields": [
+          "travellers"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0147",
+        "case_type": "v_approx",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before",
+          "return_after"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0150",
+        "case_type": "a_unsupported",
+        "wrong_fields": [
+          "profiles"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0166",
+        "case_type": "b_approx",
+        "wrong_fields": [
+          "return_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0174",
+        "case_type": "p_date_override",
+        "wrong_fields": [
+          "arrival_before",
+          "profiles"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0182",
+        "case_type": "d_open",
+        "wrong_fields": [
+          "return_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0189",
+        "case_type": "v_group",
+        "wrong_fields": [
+          "travellers"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0211",
+        "case_type": "pref_direct",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0218",
+        "case_type": "b_absent",
+        "wrong_fields": [
+          "departure_after",
+          "departure_before"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0220",
+        "case_type": "a_neg_place",
+        "wrong_fields": [
+          "departure_after"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0229",
+        "case_type": "a_contradiction",
+        "wrong_fields": [
+          "indicative_budget_per_person"
+        ],
+        "error": null
+      },
+      {
+        "id": "test-0230",
+        "case_type": "v_idiom",
+        "wrong_fields": [
+          "travellers"
+        ],
+        "error": null
+      }
+    ]
+  },
+  "models": {
+    "tuned": [
+      "qwen2.5-7b-coalition-s0",
+      "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119"
+    ],
+    "base": null
+  }
+}

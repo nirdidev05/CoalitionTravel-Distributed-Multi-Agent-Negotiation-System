@@ -15,10 +15,22 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+# API (FastAPI) and interface (Streamlit): not needed by the business layer or the CLI.
+app = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+    "httpx>=0.27,<1",
+    "streamlit>=1.40,<2",
+    "plotly>=5.24,<7",
+    "pandas>=2.2,<4",
+]
 
 [project.scripts]
 coalition-travel = "Entry:run_scenarios"
 coalition-travel-eval = "evaluate_requests:main"
+coalition-travel-eval-rag = "evaluate_retrieval:main"
+coalition-travel-plan = "plan_trip:main"
+coalition-travel-verify-model = "coalition_travel.infrastructure.llm.model_check:main"
 
 [tool.setuptools]
 package-dir = {"" = "Multi-Agent"}
@@ -29,9 +41,11 @@ py-modules = [
     "CoalitionStructureSearch",
     "Entry",
     "evaluate_requests",
+    "evaluate_retrieval",
     "Leader",
     "Message",
     "Negotiation",
+    "plan_trip",
     "SellerAgent",
 ]
 

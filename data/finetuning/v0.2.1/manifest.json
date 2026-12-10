@@ -1,0 +1,140 @@
+{
+  "name": "CoalitionTravel fine-tuning extraction dataset",
+  "version": "0.2.1",
+  "created_on": "2026-12-07",
+  "supersedes": "0.2.0",
+  "changes_since_previous": "Profile examples whose sentence gave only the size of an exceptional group ('2 d'entre nous', 'l'un de nous') now also state the total head count: in 0.2.0 their label carried a total (and the size of the rest of the group) that the text never wrote, i.e. an invented number. Only those texts are regenerated (train 19, validation 3, test 4); every label and every other example is byte-identical. New gate: with profiles, the text must write the head count or the size of every group.",
+  "status": "READY for a first training run — all labelling policies are accepted; the examples are machine-verified, not human-reviewed",
+  "policy_signoff": {
+    "accepted": 21,
+    "pending": 0,
+    "pending_ids": [],
+    "training_ready": true
+  },
+  "format": "chat_messages_jsonl",
+  "production_contract": {
+    "prompt_version": "travel-request-extraction-v3",
+    "schema_transport_version": "all-keys-required-v1",
+    "system_prompt_sha256": "c075402832cf6e86c383d3b3c2df4712395a6352d605ad1af79db2067bde126d",
+    "user_template": "Reference date: {date}\\n<knowledge_context>\\n\\n</knowledge_context>\\nExtract this request:\\n<request>\\n{text}\\n</request>",
+    "request_keys": [
+      "destination",
+      "travellers",
+      "budget_per_person",
+      "indicative_budget_per_person",
+      "currency",
+      "departure_after",
+      "arrival_before",
+      "direct_flight",
+      "excluded_suppliers",
+      "profiles",
+      "origin",
+      "trip_type",
+      "departure_before",
+      "return_after",
+      "return_before"
+    ],
+    "profile_keys": [
+      "profile_id",
+      "traveller_count",
+      "budget_per_person",
+      "departure_after",
+      "arrival_before",
+      "direct_flight",
+      "excluded_suppliers",
+      "departure_before",
+      "return_after",
+      "return_before"
+    ],
+    "captured_from": "coalition_travel.infrastructure.llm.ollama (not copied by hand)"
+  },
+  "builder": {
+    "entrypoint": "finetuning/build_dataset.py",
+    "seed": "coalitiontravel-finetuning-v0.2.0",
+    "deterministic": true,
+    "builder_sha256": "ce5148d573dc4626c1bee5d83935934c6a0e43847c79acb5b1c93d422cea3fee",
+    "repository_head": "e28321315d00d52ef0313c4fb7b6e2b4f753c0cf"
+  },
+  "splits": {
+    "train": {
+      "examples": 1250,
+      "per_category": {
+        "voyageurs": 250,
+        "ambigu": 250,
+        "profils": 250,
+        "dates": 250,
+        "lieux_budgets": 250
+      },
+      "file_sha256": "7172631133e4546a6ac5278dfc194cb88cb360cd0719e31beb2877ecece0549d",
+      "validation_status": {
+        "needs_clarification": 738,
+        "ready": 492,
+        "invalid": 20
+      }
+    },
+    "validation": {
+      "examples": 150,
+      "per_category": {
+        "dates": 30,
+        "lieux_budgets": 30,
+        "profils": 30,
+        "ambigu": 30,
+        "voyageurs": 30
+      },
+      "file_sha256": "916005dca8d52937e4d592985409ab90221c86269f89d32381f5ad7298031681",
+      "validation_status": {
+        "ready": 61,
+        "needs_clarification": 86,
+        "invalid": 3
+      }
+    },
+    "test": {
+      "examples": 300,
+      "per_category": {
+        "profils": 60,
+        "voyageurs": 60,
+        "dates": 60,
+        "ambigu": 60,
+        "lieux_budgets": 60
+      },
+      "file_sha256": "dcb3c2c509ae312fe1dac559a0970aacf464db808f23a5ed9034e2ebd65ab3f8",
+      "validation_status": {
+        "needs_clarification": 169,
+        "ready": 126,
+        "invalid": 5
+      }
+    }
+  },
+  "regression_real_failures": {
+    "examples": 9,
+    "never_in_training": true
+  },
+  "unseen_formulation_protocol": "Every phrasing bank is cut by index into train / val / test roles. Training uses train phrasings only, validation train + val, test only test phrasings. Test also uses reference dates, places and suppliers absent from training.",
+  "files": {
+    "train.jsonl": "7172631133e4546a6ac5278dfc194cb88cb360cd0719e31beb2877ecece0549d",
+    "validation.jsonl": "916005dca8d52937e4d592985409ab90221c86269f89d32381f5ad7298031681",
+    "test.jsonl": "dcb3c2c509ae312fe1dac559a0970aacf464db808f23a5ed9034e2ebd65ab3f8",
+    "train_no_policy.jsonl": "7e47867e90bd533c85ea8b9f6b4afc38c50d04577e324d3b110a428cc09de47e",
+    "validation_no_policy.jsonl": "e8398727c9b3824fd3c3e9ef206f514ad22f781ad41f171d8068d5f8e8ec3c45",
+    "eval_test_no_policy.jsonl": "a023de678784162ab8f80fb93c1b04c73d263329c986f84d14f5e0608713cc0e",
+    "audit_dataset.jsonl": "89a7975ae94e94ee156f82207de0585819438fd3abb2d2411677158d92eee2f0",
+    "audit_dataset.csv": "dfff4030579e8d5bfce39dbba0a2b5a3ba74101eee19797bf32004056170a865",
+    "eval_validation.jsonl": "d35f46fcc11bdfa8964ad79e1a39be1ab52452751f452cac22a724021f4c7804",
+    "eval_test.jsonl": "a9cea80cc8e8517102a7ac065a33aac5dc9c7e3bc12680f8f6c2f366adc7415f",
+    "regression_real_failures.jsonl": "f54d1eb489b001cb138a9fecd246240f50d1782fadebd72dc082799c8410bf00",
+    "regression_real_failures.messages.jsonl": "8686088db0885d6a1b1c06c66bcfb59f7593e12ae33ce1d622c962dba7c320ae",
+    "coverage_matrix.md": "a232631fa555f6eaa7e9cc8e9ed7b725c5b098c4c3cbf0ce65a53269821387d3",
+    "POLICIES.md": "02aa60436ea21c6e4d23f0152a1aa9ae1f1891bc4c905c46b921c077bb0bfb10",
+    "ANNOTATION_GUIDE.md": "966eeb5e9701dc649e9bf882368975908d08af587b54aadd6ec8fd1fdc7487c4",
+    "quality_report.json": "008b682d7191c73869a483804d3086b39d439b96782c8b5ac4ccd12f33805245",
+    "README.md": "3d1fef62d08da0f65d4334c9cea13ed675d93b99ea9cd136c75699d07bd248bc"
+  },
+  "limitations": [
+    "Synthetic, template-based: surface diversity is bounded (159 phrasing banks) even though the held-out split uses phrasings never seen in training.",
+    "Not human-reviewed; 21 labelling policies need sign-off (POLICIES.md).",
+    "French (85%) and English (15%) only; EUR only.",
+    "Single-turn: no multi-turn clarification, no conversational state.",
+    "Unsupported constraints (baggage, cabin, per-leg direct flights, supplier whitelist) are ignored by design: the contract has no field for them.",
+    "Baseline of the untrained qwen2.5:7b measured on 9 real failures and a 20-example test sample only (finetuning/results/): indicative, not a benchmark; the full test split was not run."
+  ]
+}

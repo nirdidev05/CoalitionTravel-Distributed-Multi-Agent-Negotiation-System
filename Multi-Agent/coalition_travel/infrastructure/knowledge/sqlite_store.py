@@ -56,6 +56,51 @@ class SQLiteVectorStore:
             )"""
         )
 
+    def list_documents(self) -> list[dict]:
+        """One row per indexed document: id, source, chunk count and characters (read-only)."""
+        try:
+            with self._connect() as connection:
+                rows = connection.execute(
+                    """SELECT document_id, MIN(source), COUNT(*), SUM(LENGTH(text)), MIN(metadata)
+                    FROM knowledge_chunks GROUP BY document_id ORDER BY document_id"""
+                ).fetchall()
+        except sqlite3.Error as exc:
+            raise KnowledgeRetrievalError("could not list documents") from exc
+        return [
+            {
+                "document_id": document_id,
+                "source": source,
+                "chunks": chunks,
+                "characters": characters,
+                "metadata": json.loads(metadata),
+            }
+            for document_id, source, chunks, characters, metadata in rows
+        ]
+
+    def chunks_of(self, document_id: str) -> list[dict]:
+        try:
+            with self._connect() as connection:
+                rows = connection.execute(
+                    "SELECT chunk_id, text, source FROM knowledge_chunks WHERE document_id = ?"
+                    " ORDER BY rowid",
+                    (document_id,),
+                ).fetchall()
+        except sqlite3.Error as exc:
+            raise KnowledgeRetrievalError("could not read the chunks") from exc
+        return [
+            {"chunk_id": chunk_id, "index": index, "text": text, "source": source}
+            for index, (chunk_id, text, source) in enumerate(rows)
+        ]
+
+    def delete_document(self, document_id: str) -> int:
+        try:
+            with self._connect() as connection:
+                return connection.execute(
+                    "DELETE FROM knowledge_chunks WHERE document_id = ?", (document_id,)
+                ).rowcount
+        except sqlite3.Error as exc:
+            raise KnowledgeRetrievalError("could not delete the document") from exc
+
     def get_embedding_space(self) -> EmbeddingSpace | None:
         try:
             with self._connect() as connection:

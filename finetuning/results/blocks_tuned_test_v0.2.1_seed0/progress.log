@@ -1,0 +1,33 @@
+[2026-12-10 02:52:37] qwen2.5-7b-coalition-s0: 20 block(s) to run out of 20
+[2026-12-10 02:52:37] block 1/20 (test-0001..test-0015), batterie 66%
+[2026-12-10 02:55:11]   done in 2.6 min, 0 failed call(s)
+[2026-12-10 02:55:11] block 2/20 (test-0016..test-0030), batterie 63%
+[2026-12-10 02:58:06]   done in 2.9 min, 0 failed call(s)
+[2026-12-10 02:58:06] block 3/20 (test-0031..test-0045), batterie 60%
+[2026-12-10 03:01:08]   done in 3.0 min, 1 failed call(s)
+[2026-12-10 03:01:08] block 4/20 (test-0046..test-0060), batterie 57%
+[2026-12-10 03:03:58]   done in 2.8 min, 0 failed call(s)
+[2026-12-10 03:03:58] block 5/20 (test-0061..test-0075), batterie 54%
+[2026-12-10 03:07:21]   done in 3.4 min, 0 failed call(s)
+[2026-12-10 03:07:21] block 6/20 (test-0076..test-0090), batterie 51%
+[2026-12-10 03:11:05]   done in 3.7 min, 0 failed call(s)
+[2026-12-10 03:11:05] block 7/20 (test-0091..test-0105), batterie 49%
+[2026-12-10 03:14:20]   done in 3.2 min, 0 failed call(s)
+[2026-12-10 03:14:20] block 8/20 (test-0106..test-0120), batterie 46%
+[2026-12-10 03:18:02]   done in 3.7 min, 0 failed call(s)
+[2026-12-10 03:18:02] block 9/20 (test-0121..test-0135), batterie 43%
+[2026-12-10 03:22:05]   done in 4.0 min, 0 failed call(s)
+[2026-12-10 03:22:05] block 10/20 (test-0136..test-0150), batterie 41%
+[2026-12-10 03:25:50]   done in 3.8 min, 0 failed call(s)
+[2026-12-10 03:25:50] block 11/20 (test-0151..test-0165), batterie 38%
+[2026-12-10 03:29:32]   done in 3.7 min, 0 failed call(s)
+[2026-12-10 03:29:32] block 12/20 (test-0166..test-0180), batterie 35%
+[2026-12-10 03:33:38]   done in 4.1 min, 0 failed call(s)
+[2026-12-10 03:33:38] block 13/20 (test-0181..test-0195), batterie 33%
+[2026-12-10 03:37:19]   done in 3.7 min, 0 failed call(s)
+[2026-12-10 03:37:19] block 14/20 (test-0196..test-0210), batterie 30%
+[2026-12-10 03:40:49]   done in 3.5 min, 0 failed call(s)
+[2026-12-10 03:40:49] block 15/20 (test-0211..test-0225), batterie 28%
+[2026-12-10 03:44:16]   done in 3.5 min, 0 failed call(s)
+[2026-12-10 03:44:16] block 16/20 (test-0226..test-0240), batterie 25%
+[2026-12-10 03:48:43]   done in 4.5 min, 0 failed call(s)

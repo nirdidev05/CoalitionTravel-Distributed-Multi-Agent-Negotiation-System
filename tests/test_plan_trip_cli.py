@@ -339,7 +339,6 @@ def test_a_blank_interactive_request_is_exit_3(tmp_path):
         ["--reference-date", "2026-02-30"],
         ["--draft-json", "absent.json"],
         ["--draft-json", "d.json", "--extractor-replay", "d.json"],
-        ["--prompt", "voyage"],  # no OLLAMA_MODEL and no replay
         ["--draft-json"],
     ],
 )
@@ -349,6 +348,19 @@ def test_incorrect_usage_is_exit_64(tmp_path, args):
     assert (result.returncode, result.stdout) == (64, "")
     assert result.stderr.startswith("Usage incorrect : ")
     assert "Traceback" not in result.stderr
+
+
+def test_without_ollama_model_the_default_model_is_used(tmp_path):
+    # No OLLAMA_MODEL: the default model is called (unreachable server -> exit 1, not 64).
+    result = cli(
+        tmp_path,
+        "--prompt",
+        "voyage",
+        *DATE,
+        env=environment(OLLAMA_BASE_URL="http://127.0.0.1:9"),
+    )
+    assert (result.returncode, result.stdout) == (1, "")
+    assert "LLMProviderError" in result.stderr
 
 
 def test_technical_errors_are_exit_1(tmp_path):

@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from decimal import Decimal
 
 from coalition_travel.application.request_contracts import TravelRequestDraft, draft_document
+from coalition_travel.application.request_understanding import INDICATIVE_BUDGET_MARGIN
 from coalition_travel.application.trip_proposal import (
     JournalView,
     TripProposal,
@@ -66,6 +67,21 @@ def _decimal_euros(value) -> str:
     return f"{str(amount).replace('.', ',')} €"
 
 
+def _budget_line(draft: Mapping) -> str:
+    """The cap, and where it comes from when the traveller gave an approximate amount (P-B5)."""
+    line = f"- budget par personne : {_decimal_euros(draft['budget_per_person'])}"
+    indicative = draft.get("indicative_budget_per_person")
+    if indicative is None:
+        return line
+    margin = Decimal(str(draft["budget_per_person"])) - Decimal(str(indicative))
+    if margin == INDICATIVE_BUDGET_MARGIN:
+        return (
+            f"{line} (plafond calculé : environ {_decimal_euros(indicative)} "
+            f"+ marge de {_decimal_euros(margin)})"
+        )
+    return f"{line} (indicatif : environ {_decimal_euros(indicative)})"
+
+
 def _date(value) -> str:
     return "non précisée" if value is None else str(value)
 
@@ -85,15 +101,24 @@ def _window(after, before) -> str:
     return f"entre le {_date(after)} et le {_date(before)}"
 
 
-def _route_request_lines(draft: Mapping) -> list[str]:
+# Where the head count comes from, shown only when it is not stated in the request itself.
+TRAVELLERS_ORIGIN_NOTES = {"derived": " (déduit de votre demande)", "model_only": " (à vérifier)"}
+
+
+def _travellers_line(draft: Mapping, notes: Mapping[str, str] | None) -> str:
+    note = TRAVELLERS_ORIGIN_NOTES.get((notes or {}).get("travellers", ""), "")
+    return f"- voyageurs : {draft['travellers']}{note}"
+
+
+def _route_request_lines(draft: Mapping, notes: Mapping[str, str] | None = None) -> list[str]:
     """Summary of a v2 request (I4): the route, then the v1 fields that keep a meaning."""
     trip_type = draft["trip_type"]
     lines = [
         f"- départ de : {draft['origin']}",
         f"- destination : {draft['destination']}",
         f"- type de trajet : {TRIP_TYPE_LABELS.get(trip_type, 'non précisé')}",
-        f"- voyageurs : {draft['travellers']}",
-        f"- budget par personne : {_decimal_euros(draft['budget_per_person'])}",
+        _travellers_line(draft, notes),
+        _budget_line(draft),
         f"- départ de l'aller : {_window(draft['departure_after'], draft['departure_before'])}",
     ]
     if trip_type != "one_way":
@@ -124,13 +149,13 @@ def _route_request_lines(draft: Mapping) -> list[str]:
     return lines
 
 
-def _request_lines(draft: Mapping) -> list[str]:
+def _request_lines(draft: Mapping, notes: Mapping[str, str] | None = None) -> list[str]:
     if "origin" in draft:  # v2: draft_document shows the route keys of a route request only
-        return _route_request_lines(draft)
+        return _route_request_lines(draft, notes)
     lines = [
         f"- destination : {draft['destination']}",
-        f"- voyageurs : {draft['travellers']}",
-        f"- budget par personne : {_decimal_euros(draft['budget_per_person'])}",
+        _travellers_line(draft, notes),
+        _budget_line(draft),
         f"- départ au plus tôt : {_date(draft['departure_after'])}",
         f"- arrivée au plus tard : {_date(draft['arrival_before'])}",
         f"- vol direct : {DIRECT_LABELS[draft['direct_flight']]}",
@@ -153,11 +178,17 @@ def _request_lines(draft: Mapping) -> list[str]:
     return lines
 
 
-def render_request_summary(draft: TravelRequestDraft) -> str:
-    """Summary of the understood request, shown before the validation question."""
+def render_request_summary(
+    draft: TravelRequestDraft, *, notes: Mapping[str, str] | None = None
+) -> str:
+    """Summary of the understood request, shown before the validation question.
+
+    ``notes`` maps a field to where its value comes from (``{"travellers": "derived"}``): the line
+    then says so. Without notes the summary is exactly what it always was.
+    """
     if not isinstance(draft, TravelRequestDraft):
         raise TypeError("draft must be a TravelRequestDraft")
-    lines = ["Demande comprise :", *_request_lines(draft_document(draft))]
+    lines = ["Demande comprise :", *_request_lines(draft_document(draft), notes)]
     return ensure_vocabulary("\n".join(lines) + "\n")
 
 

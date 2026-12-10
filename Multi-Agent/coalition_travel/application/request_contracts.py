@@ -55,6 +55,11 @@ class TravelRequestDraft(BaseModel):
     destination: str | None = Field(default=None, min_length=2, max_length=120)
     travellers: int | None = Field(default=None, ge=1, le=20, strict=True)
     budget_per_person: Decimal | None = Field(default=None, gt=Decimal(0), allow_inf_nan=False)
+    # An approximate or non-binding amount ("environ 500"). Never a cap by itself: the application
+    # turns it into one (with_indicative_cap), so the model never does arithmetic on money.
+    indicative_budget_per_person: Decimal | None = Field(
+        default=None, gt=Decimal(0), allow_inf_nan=False
+    )
     currency: Literal["EUR"] = "EUR"
     departure_after: date | None = None
     arrival_before: date | None = None
@@ -114,6 +119,9 @@ def is_route_request(request: TravelRequestDraft) -> bool:
 def draft_document(request: TravelRequestDraft) -> dict:
     """JSON form of a request; a v1 request never shows a route field (K8, D-I4-10)."""
     document = request.model_dump(mode="json")
+    # Absent unless stated: every existing document keeps its bytes (as the route fields do).
+    if request.indicative_budget_per_person is None:
+        document.pop("indicative_budget_per_person")
     if is_route_request(request):
         return document
     for name in REQUEST_ROUTE_FIELDS:

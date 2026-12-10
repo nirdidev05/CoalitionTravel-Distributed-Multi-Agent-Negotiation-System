@@ -1,0 +1,1577 @@
+--- a/Multi-Agent/coalition_travel/application/clarification.py
++++ b/Multi-Agent/coalition_travel/application/clarification.py
+@@ -155,27 +155,18 @@
+ 
+ 
+ def find_travellers(text: str, *, bare_number_allowed: bool = False) -> int | None:
+-    """An explicit head count: "deux personnes", "nous sommes 3", "2 voyageurs".
++    """The TOTAL head count a text states ("nous sommes 3", "3 adultes et 2 enfants", "2 couples").
+ 
+-    With ``bare_number_allowed`` (the only numeric question of the round), a lone number
+-    such as "2" or "deux" is also accepted. Values outside 1..20 are ignored.
++    Conservative (see ``head_count``): the size of a subgroup is never returned as the total, and
++    competing or vague counts return None. With ``bare_number_allowed`` (the only numeric question
++    of the round), a lone number such as "2" or "deux" is also accepted. Values outside 1..20 are
++    ignored.
+     """
+-    plain = normalise(text)
+-    patterns = [
+-        rf"\b{_COUNT_TOKEN}\s+{_PERSON_WORDS}\b",
+-        rf"\b(?:nous sommes|on est|on sera|nous serons|we are)\s+{_COUNT_TOKEN}\b",
+-    ]
+-    if bare_number_allowed:
+-        patterns.append(rf"^\s*(?:exactement\s+)?{_COUNT_TOKEN}\s*\.?\s*$")
+-    for pattern in patterns:
+-        match = re.search(pattern, plain)
+-        if match:
+-            value = _count(match.group(1))
+-            if value is not None and 1 <= value <= 20:
+-                return value
+-    return None
++    from coalition_travel.application.head_count import read_total  # head_count imports this module
+ 
++    return read_total(text, answer=bare_number_allowed).value
+ 
++
+ def find_budget(text: str, *, bare_number_allowed: bool = False) -> Decimal | None:
+     plain = normalise(text)
+     match = re.search(r"(\d[\d ]*(?:[.,]\d{1,2})?)\s*(?:€|eur\b|euros?\b)", plain)
+@@ -286,21 +277,50 @@
+     return False
+ 
+ 
+-def fill_travellers(draft: TravelRequestDraft, count: int) -> TravelRequestDraft:
+-    """Set ``travellers`` without contradicting the profiles.
++def _remaining_profile_id(draft: TravelRequestDraft) -> str:
++    taken = {profile.profile_id for profile in draft.profiles}
++    name, number = "autres", 1
++    while name in taken:
++        number += 1
++        name = f"autres-{number}"
++    return name
+ 
+-    A single profile is the whole group, so its count follows the stated head count.
+-    With several profiles whose counts differ from it, the field stays empty and is asked.
++
++def fill_travellers(draft: TravelRequestDraft, count: int) -> TravelRequestDraft:
++    """Set ``travellers`` without contradicting the profiles, and without overwriting them.
++
++    A profile is a subgroup: neither its size nor its constraints are replaced by the head count.
++
++    - no profile, or profiles that already add up to ``count``: the field is set;
++    - ONE profile smaller than ``count``: it is kept as it is and a profile for the other
++      travellers is added (no constraint of its own: the request-level values apply to them);
++    - ONE profile larger than ``count``, or several profiles that do not add up to it: nothing is
++      forced, the field stays empty and the person is asked again (``head_count.profile_conflict``).
+     """
+     if draft.profiles:
+         represented = sum(profile.traveller_count for profile in draft.profiles)
+         if represented != count:
+-            if len(draft.profiles) != 1:
++            if len(draft.profiles) != 1 or represented > count:
+                 return draft
+-            return _set(draft, {"travellers": count}, {"traveller_count": count})
++            data = draft.model_dump(mode="python")
++            data["travellers"] = count
++            data["profiles"].append(
++                {"profile_id": _remaining_profile_id(draft), "traveller_count": count - represented}
++            )
++            return TravelRequestDraft.model_validate(data)
+     return _set(draft, {"travellers": count})
+ 
+ 
++def replace_travellers(draft: TravelRequestDraft, count: int) -> TravelRequestDraft:
++    """The person gave or corrected the total: it replaces the model's, under the same profile rules."""
++    return fill_travellers(_set(draft, {"travellers": None}), count)
++
++
++def clear_travellers(draft: TravelRequestDraft) -> TravelRequestDraft:
++    """The person refused the proposed total: it is asked again (the profiles are kept)."""
++    return _set(draft, {"travellers": None})
++
++
+ def merge_missing(draft: TravelRequestDraft, values: dict) -> TravelRequestDraft:
+     """Fill empty fields only; an existing value is never overwritten."""
+     updates = {
+--- a/Multi-Agent/plan_trip.py
++++ b/Multi-Agent/plan_trip.py
+@@ -25,11 +25,19 @@
+ from pathlib import Path
+ 
+ from coalition_travel.application.clarification import (
++    clear_travellers,
++    find_travellers,
+     ground_draft,
+     merge_extraction,
+     merge_missing,
+     read_answer,
++    replace_travellers,
+ )
++from coalition_travel.application.head_count import (
++    profile_conflict,
++    read_total,
++    travellers_provenance,
++)
+ from coalition_travel.application.request_contracts import (
+     PROFILE_ROUTE_FIELDS,
+     REQUEST_ROUTE_FIELDS,
+@@ -103,6 +111,22 @@
+ ACCEPTED_ANSWERS = frozenset({"o", "oui"})
+ REQUEST_QUESTION = "Décrivez votre demande de voyage : "
+ VALIDATION_QUESTION = "Valider cette demande et lancer la simulation ? [o/N] "
++REJECTED_ANSWERS = frozenset({"n", "non"})
++# A head count that only the model gave (the text does not say it) is asked back, never assumed
++# (audit of 2026-12-08). Only for the real model: a recorded draft is not a guess.
++CONFIRM_TRAVELLERS = (
++    "Je n'ai pas trouvé le nombre de voyageurs dans votre demande (proposition : {proposed}). "
++    "Combien de personnes voyagent ? Répondez par le nombre, ou « o » pour confirmer {proposed}."
++)
++CONFIRM_TRAVELLERS_OTHER = (
++    "Votre demande semble indiquer {read} voyageur(s), mais {proposed} ont été compris. "
++    "Combien de personnes voyagent ? Répondez par le nombre, ou « o » pour garder {proposed}."
++)
++CONFLICT_ONE_PROFILE = (
++    "Contradiction : le profil « {profile} » compte {size} personne(s), "
++    "plus que les {count} annoncée(s). "
++)
++CONFLICT_PROFILES = "Contradiction : les profils décrits comptent {size} personne(s), pas {count}. "
+ _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+ _ABSOLUTE_PATH = re.compile(r"(?<![\w.])/(?:[^\s'\":/]+/)+[^\s'\":/]*")
+ 
+@@ -156,6 +180,8 @@
+         self.reference_date: date | None = None
+         self.as_json = False
+         self.route = False  # the version of the request (D-I4-1); decides the documents
++        self.assume_yes = False  # --yes: no confirmation can be asked
++        self.summary_notes: dict[str, str] = {}  # where a value comes from (shown in the summary)
+         self._places = None
+ 
+     # --- streams --------------------------------------------------------------------
+@@ -197,6 +223,7 @@
+             except ValueError:
+                 raise UsageError("la date de référence doit avoir la forme AAAA-MM-JJ.") from None
+         self.as_json = args.json
++        self.assume_yes = args.yes
+         return args
+ 
+     def read_inputs(self, args):
+@@ -336,6 +363,8 @@
+         if result.request is None:
+             return invalid_document(errors=result.errors, **self.common())
+         state = ground_draft(result.request, text, self.reference_date)
++        confirmed = None  # the head count the person gave or confirmed
++        notice = self.profile_notice(state, read_total(text).value)
+         rounds = 0
+         while True:
+             request = with_indicative_cap(state)  # after grounding; the state itself stays raw
+@@ -361,7 +390,24 @@
+                     continue
+                 request = resolved
+             if result.status == "ready":
+-                return request
++                question = self.total_to_confirm(state, text, confirmed)
++                if question is None:
++                    self.summary_notes = self.origin_notes(state, text, confirmed)
++                    return request
++                prefix = f"Précision {rounds + 1}/{MAX_CLARIFICATION_ROUNDS} : {notice}"
++                if self.assume_yes or rounds == MAX_CLARIFICATION_ROUNDS:
++                    return needs_clarification_document(
++                        missing_fields=("travellers",), rounds=rounds, **self.common()
++                    )
++                answer = self.ask(f"{prefix}{question} ")
++                if answer == "":  # end of input: the total is not confirmed
++                    return needs_clarification_document(
++                        missing_fields=("travellers",), rounds=rounds, **self.common()
++                    )
++                text = text + "\n" + answer.rstrip("\n")
++                state, confirmed, notice = self.read_confirmation(state, answer)
++                rounds += 1
++                continue
+             if result.status == "invalid":
+                 return invalid_document(errors=result.errors, **self.common())
+             missing = result.missing_fields
+@@ -370,13 +416,21 @@
+                     missing_fields=missing, rounds=rounds, **self.common()
+                 )
+             questions = " ".join(CLARIFICATION_QUESTIONS[field] for field in missing)
+-            answer = self.ask(f"Précision {rounds + 1}/{MAX_CLARIFICATION_ROUNDS} : {questions} ")
++            prefix = f"Précision {rounds + 1}/{MAX_CLARIFICATION_ROUNDS} : {notice}"
++            answer = self.ask(f"{prefix}{questions} ")
++            notice = ""
+             if answer == "":  # end of input during a round
+                 return needs_clarification_document(
+                     missing_fields=missing, rounds=rounds, **self.common()
+                 )
+             text = text + "\n" + answer.rstrip("\n")
+-            state = merge_missing(state, read_answer(answer, missing, self.reference_date))
++            values = read_answer(answer, missing, self.reference_date)
++            state = merge_missing(state, values)
++            if "travellers" in values:
++                if state.travellers == values["travellers"]:
++                    confirmed = state.travellers  # the person said it
++                else:
++                    notice = self.profile_notice(state, values["travellers"])
+             unsettled = [name for name in missing if getattr(state, name) is None]
+             if len(unsettled) == len(missing):  # nothing read: the model as a fallback
+                 extracted = self.fallback_extraction(text, extractor)
+@@ -384,6 +438,55 @@
+                     state = merge_extraction(state, extracted, unsettled)
+             rounds += 1
+ 
++    def profile_notice(self, state, count):
++        """A stated total that the profiles contradict, worded for the next question."""
++        if state.travellers is not None or count is None:
++            return ""
++        conflict = profile_conflict(state, count)
++        if conflict is None:
++            return ""
++        if conflict.profile_id is not None:
++            return CONFLICT_ONE_PROFILE.format(
++                profile=conflict.profile_id, size=conflict.represented, count=count
++            )
++        return CONFLICT_PROFILES.format(size=conflict.represented, count=count)
++
++    def total_to_confirm(self, state, text, confirmed):
++        """The question asking back a head count that only the model gave, else None."""
++        if self.source != "llm" or state.travellers is None or state.travellers == confirmed:
++            return None
++        if travellers_provenance(state, text) != "model_only":
++            return None
++        read = read_total(text).value
++        if read is not None and read != state.travellers:
++            return CONFIRM_TRAVELLERS_OTHER.format(read=read, proposed=state.travellers)
++        return CONFIRM_TRAVELLERS.format(proposed=state.travellers)
++
++    def read_confirmation(self, state, answer):
++        """(state, confirmed head count, notice) after the answer to the confirmation question."""
++        proposed = state.travellers
++        reply = answer.strip().casefold()
++        if reply in ACCEPTED_ANSWERS:
++            return state, proposed, ""
++        if reply in REJECTED_ANSWERS:
++            return clear_travellers(state), None, ""
++        count = find_travellers(answer, bare_number_allowed=True)
++        if count is None:
++            return state, None, ""  # not understood: the question comes back
++        if count == proposed:
++            return state, proposed, ""
++        replaced = replace_travellers(state, count)
++        if replaced.travellers == count:
++            return replaced, count, ""
++        return replaced, None, self.profile_notice(replaced, count)
++
++    def origin_notes(self, state, text, confirmed):
++        """Where the head count of the validated request comes from, when it is worth saying."""
++        said = self.source == "llm" and state.travellers not in (None, confirmed)
++        if said and travellers_provenance(state, text) == "derived":
++            return {"travellers": "derived"}
++        return {}
++
+     def fallback_extraction(self, text, extractor):
+         """The model on the accumulated text; a schema-invalid output is no progress."""
+         try:
+@@ -452,7 +555,7 @@
+         self.remember(pool_path, pool_path.name)
+         market = self.open_market(catalog_path, self.reference_date)
+         pool = self.load_pool(pool_path)
+-        self.say(render_request_summary(draft))
++        self.say(render_request_summary(draft, notes=self.summary_notes))
+         refusal = self.validated(args.yes)
+         if refusal is not None:
+             return self.finish_with_status(refusal)
+--- a/Multi-Agent/coalition_travel/infrastructure/presentation/text_renderer.py
++++ b/Multi-Agent/coalition_travel/infrastructure/presentation/text_renderer.py
+@@ -101,14 +101,23 @@
+     return f"entre le {_date(after)} et le {_date(before)}"
+ 
+ 
+-def _route_request_lines(draft: Mapping) -> list[str]:
++# Where the head count comes from, shown only when it is not stated in the request itself.
++TRAVELLERS_ORIGIN_NOTES = {"derived": " (déduit de votre demande)", "model_only": " (à vérifier)"}
++
++
++def _travellers_line(draft: Mapping, notes: Mapping[str, str] | None) -> str:
++    note = TRAVELLERS_ORIGIN_NOTES.get((notes or {}).get("travellers", ""), "")
++    return f"- voyageurs : {draft['travellers']}{note}"
++
++
++def _route_request_lines(draft: Mapping, notes: Mapping[str, str] | None = None) -> list[str]:
+     """Summary of a v2 request (I4): the route, then the v1 fields that keep a meaning."""
+     trip_type = draft["trip_type"]
+     lines = [
+         f"- départ de : {draft['origin']}",
+         f"- destination : {draft['destination']}",
+         f"- type de trajet : {TRIP_TYPE_LABELS.get(trip_type, 'non précisé')}",
+-        f"- voyageurs : {draft['travellers']}",
++        _travellers_line(draft, notes),
+         _budget_line(draft),
+         f"- départ de l'aller : {_window(draft['departure_after'], draft['departure_before'])}",
+     ]
+@@ -140,12 +149,12 @@
+     return lines
+ 
+ 
+-def _request_lines(draft: Mapping) -> list[str]:
++def _request_lines(draft: Mapping, notes: Mapping[str, str] | None = None) -> list[str]:
+     if "origin" in draft:  # v2: draft_document shows the route keys of a route request only
+-        return _route_request_lines(draft)
++        return _route_request_lines(draft, notes)
+     lines = [
+         f"- destination : {draft['destination']}",
+-        f"- voyageurs : {draft['travellers']}",
++        _travellers_line(draft, notes),
+         _budget_line(draft),
+         f"- départ au plus tôt : {_date(draft['departure_after'])}",
+         f"- arrivée au plus tard : {_date(draft['arrival_before'])}",
+@@ -169,11 +178,17 @@
+     return lines
+ 
+ 
+-def render_request_summary(draft: TravelRequestDraft) -> str:
+-    """Summary of the understood request, shown before the validation question."""
++def render_request_summary(
++    draft: TravelRequestDraft, *, notes: Mapping[str, str] | None = None
++) -> str:
++    """Summary of the understood request, shown before the validation question.
++
++    ``notes`` maps a field to where its value comes from (``{"travellers": "derived"}``): the line
++    then says so. Without notes the summary is exactly what it always was.
++    """
+     if not isinstance(draft, TravelRequestDraft):
+         raise TypeError("draft must be a TravelRequestDraft")
+-    lines = ["Demande comprise :", *_request_lines(draft_document(draft))]
++    lines = ["Demande comprise :", *_request_lines(draft_document(draft), notes)]
+     return ensure_vocabulary("\n".join(lines) + "\n")
+ 
+ 
+--- /dev/null
++++ b/Multi-Agent/coalition_travel/application/head_count.py
+@@ -0,0 +1,420 @@
++"""Head count (``travellers``): what a text says about it, and where a value comes from.
++
++Audit of 2026-12-08. The first reader (``find_travellers``) took the first "N <people word>" it met,
++so it returned the size of a subgroup as the total ("Pour 2 personnes du groupe de 5" -> 2,
++"3 adultes et 2 enfants" -> 3), and nothing recorded whether a total came from the text or from the
++model. This module reads the text conservatively and classifies the origin of a total. It is pure
++standard-library code: no model, no I/O.
++
++Rules of the reader, in priority order. It returns a number only when the text leaves no competing
++reading, and ``None`` otherwise (the application then asks). It never takes the size of a subgroup
++for the total.
++
++R1. An explicit marker of a total ("nous sommes 5", "au total 5 voyageurs", "groupe de 5",
++    "5 personnes dont 2 enfants", "pour 2 personnes du groupe de 5") -> ``explicit``.
++R2. A closed sum of described groups ("3 adultes et 2 enfants", "2 couples et 1 enfant") ->
++    ``derived``; "N couples" counts 2N (N up to 10).
++R3. A phrase of the closed idiom table ("ma femme et moi", "deux couples") or of the closed solo
++    table -> ``derived``. If the text names anybody else, the idiom is only a part of the group:
++    nothing is returned ("mon frère, ma femme et moi", "un couple et leurs enfants").
++R4. A counting sentence on its own ("5 voyageurs.", "Voyage pour 5 personnes") -> ``explicit``.
++    In an answer to the head-count question, a bare number or a lone group count is also accepted.
++R5. Anything else returns nothing: competing values, a subgroup cue ("sauf", "d'entre nous"), a
++    correction ("non pardon"), an addition ("plus 2 enfants"), a vague count ("environ", "2 ou 3").
++
++The origin of a total held by a draft is one of ``explicit`` / ``derived`` (the text corroborates
++it) or ``model_only`` (the model gave it and the text does not say it): a ``model_only`` total is
++asked back to the person, never treated as confirmed. The closed tables below are the ones of the
++fine-tuning dataset (``finetuning/ftbuild/banks.py``): ``tests/test_head_count.py`` checks that they
++stay equal.
++"""
++
++import re
++from collections import Counter
++from dataclasses import dataclass
++from typing import Literal
++
++from coalition_travel.application.clarification import (
++    _COUNT_TOKEN,
++    _count,
++    _without_dates,
++    normalise,
++)
++from coalition_travel.application.request_contracts import TravelRequestDraft
++
++Source = Literal["explicit", "derived"]
++Provenance = Literal["explicit", "derived", "model_only"]
++
++MAX_COUPLES = 10  # "N couples" counts 2N up to this N (a total never exceeds 20)
++
++# --- the closed tables (equal to the dataset's, see the module docstring) -----------------------
++
++IDIOMS_FR = {
++    2: ("ma femme et moi", "mon mari et moi", "ma copine et moi", "mon compagnon et moi",
++        "ma sœur et moi", "mon frère et moi", "un couple", "nous deux", "mon père et moi",
++        "ma mère et moi", "mon meilleur ami et moi", "ma collègue et moi", "mon fils et moi",
++        "ma fille et moi"),
++    3: ("mes deux parents et moi", "mes deux frères et moi", "un trio d'amis",
++        "ma femme, mon fils et moi", "mon mari, notre fille et moi", "deux amis et moi",
++        "mes deux collègues et moi", "mes parents et moi"),
++    4: ("ma femme, nos deux enfants et moi", "deux couples", "une famille de quatre",
++        "mes parents, ma sœur et moi", "mon mari, nos deux filles et moi", "trois amis et moi",
++        "mes parents, mon frère et moi"),
++    5: ("moi, mon mari et nos trois enfants", "quatre amis et moi", "une famille de cinq",
++        "mes parents, mes deux sœurs et moi", "ma femme, nos trois enfants et moi"),
++    6: ("trois couples", "cinq amis et moi", "une famille de six",
++        "mes parents, mes trois frères et moi", "ma femme, nos quatre enfants et moi"),
++    8: ("quatre couples", "sept amis et moi", "ma femme, nos six enfants et moi",
++        "mes parents, mes cinq frères et sœurs et moi"),
++}  # fmt: skip
++IDIOMS_EN = {
++    2: ("me and my wife", "my husband and I", "a couple", "the two of us", "my sister and I",
++        "my brother and I", "my mother and I", "my best friend and I"),
++    3: ("my parents and I", "me and two friends", "a family of three", "my wife, our son and I"),
++    4: ("a family of four", "two couples", "my wife, our two kids and me", "three friends and me"),
++    5: ("my husband, our three kids and I", "four friends and me", "a family of five"),
++    6: ("three couples", "five friends and me", "a family of six"),
++}  # fmt: skip
++SOLO_PHRASES = (
++    "Je voyage seul", "Je voyage seule", "Une seule personne", "Juste moi", "1 voyageur",
++    "Pour une personne", "Je pars tout seul", "Voyage en solo", "Un seul voyageur",
++    "Pour moi uniquement",
++    "Just me", "One traveller", "I'm travelling alone", "A solo trip", "For one person",
++    "Solo traveller", "Only myself", "Single passenger", "It's only me", "One passenger",
++)  # fmt: skip
++
++
++def _table() -> dict[str, int]:
++    table = {}
++    for source in (IDIOMS_FR, IDIOMS_EN):
++        for value, phrases in source.items():
++            for phrase in phrases:
++                table[normalise(phrase)] = value
++    return table
++
++
++_IDIOMS = _table()
++_SOLO = tuple(normalise(phrase) for phrase in SOLO_PHRASES)
++
++# --- vocabulary (accents are stripped by ``normalise``) -----------------------------------------
++
++_N = _COUNT_TOKEN  # one capturing group: digits or a number word
++_PERSON = (
++    r"(?:personnes?|pers\.?|voyageurs?|voyageuses?|gens|people|persons?|travell?ers?|passagers?|"
++    r"passengers?|membres|members|eleves|randonneurs)"
++)
++_GROUP = (
++    r"(?:adultes?|enfants?|ados|adolescents?|grands|petits|parents|seniors?|jeunes|etudiants?|"
++    r"professeurs?|collegues|stagiaires|amis|cousins|adults?|children|child|kids?|teenagers?|"
++    r"youngsters?|interns?|colleagues?|friends?|bebes?|babies|baby)"
++)
++_COUPLE = r"couples?"
++_CONTAINER = r"(?:familles?|groupes?|families|groups?|equipes?|teams?|couples?)"
++_JOIN = r"(?:et|\+|,|avec|accompagnes? de|and|with|accompanied by)"
++_UNIT = (
++    r"(?:h\b|heures?|hours?|jours?|days?|nuits?|nights?|semaines?|weeks?|mois|months?|ans?|"
++    r"years?|minutes?|min\b|km\b|euros?|€|%)"
++)
++_NOT_UNIT = rf"(?!\s*{_UNIT})"
++_END = r"(?=\s*(?:[.;!?\n,:]|$))"
++_AMOUNT = re.compile(
++    r"€\s*\d[\d ]*(?:[.,]\d{1,2})?|\d[\d ]*(?:[.,]\d{1,2})?\s*(?:€|eur\b|euros?\b)"
++)
++_LABEL = re.compile(
++    rf"\b(?:voyageurs?|passagers?|personnes|travell?ers|passengers|people)\s*:\s*{_N}{_END}"
++)
++
++# Other people named in the text: a part of an idiom or of a sum is then not the whole group.
++_OTHER_PEOPLE = re.compile(
++    r"\b(?:mari|femme|epoux|epouse|frere|soeur|mere|pere|fils|fille|filles|garcons?|enfants?|"
++    r"bebes?|ados?|adolescents?|parents?|grands? parents?|grands-parents|oncle|tante|neveux?|"
++    r"nieces?|cousins?|cousines?|amis?|amies?|copains?|copines?|compagnons?|compagnes?|"
++    r"collegues?|famille|couples?|voisins?|beau-pere|belle-mere|husband|wife|daughter|kids?|"
++    r"children|baby|brother|sister|mother|father|friends?|colleagues?|family|partner|"
++    r"boyfriend|girlfriend|uncle|aunt|grandparents?|grandmother|grandfather)\b"
++)
++# Texts that restrict the reading to a part of the group, or that change it.
++_SUBGROUP = re.compile(
++    r"\bd entre (?:nous|eux|elles)\b|\bof us\b|\bsauf\b|\bexception\b|\bexcept\b|"
++    r"\bles autres\b|\bthe others?\b|\bthe rest\b|\bautres\b|\bla (?:premiere|deuxieme|troisieme)\b"
++)
++_CORRECTION = re.compile(
++    rf"non pardon|no sorry|\bsorry\b|in the end|finalement|en fait|\bactually\b|"
++    rf"\b(?:plutot|rather)\s+{_N}\b|au lieu de|\binstead\b|"
++    r"ne (?:vient|viendra|viennent|viendront) (?:pas|plus)|annul|cancel"
++)
++_ADDITIVE = re.compile(
++    rf"\ben plus\b|\bde plus\b|\bplus\s+{_N}\b|\brejoint\b|\brejoindra\b|\brejoignent\b|"
++    r"\bwill join\b|\bjoins us\b|\bas well\b|\bon top\b|\balso coming\b"
++)
++_RESTRICTION = re.compile(
++    rf"\b(?:mais|but)\s+(?:seulement|uniquement|only|just)\b|\b(?:seulement|uniquement)\s+(?:les|des|mes|nos|{_N})\b"
++)
++_BEFORE_VAGUE = re.compile(
++    r"(?:environ|a peu pres|about|around|roughly|approximativement|au moins|at least|au plus|"
++    r"at most|pas plus de|no more than|moins de|plus de|more than|less than|une dizaine de|"
++    r"une quinzaine de|une vingtaine de)\s*$"
++)
++_AFTER_VAGUE = re.compile(rf"\s*(?:ou|or|a|to|-)\s*{_N}\b")
++
++_MARKERS = tuple(
++    re.compile(pattern)
++    for pattern in (
++        (
++            rf"\b(?:nous sommes|on est|on sera|nous serons|we are|we will be|we ll be|there are)\s+"
++            rf"(?:exactement\s+)?{_N}\b{_NOT_UNIT}(?!\s+{_CONTAINER})"
++        ),
++        rf"\b(?:au total|in total|en tout|in all)\s*,?\s*{_N}\b",
++        rf"\b{_N}\s+(?:{_PERSON}\s+)?(?:au total|en tout|in total|in all|altogether)\b",
++        rf"\bsoit\s+{_N}\s+{_PERSON}\b",
++        (
++            rf"\b(?:groupe|famille|equipe|bande|classe|association|group|family|team|bunch|party)\s+"
++            rf"(?:de|of)\s+{_N}\b"
++        ),
++        rf"\b(?:sur|parmi|among|out of|of the)\s+(?:les|nos|our|the)?\s*{_N}\s+{_PERSON}\b",
++        rf"\b\d{{1,2}}\s+{_PERSON}\s+(?:sur|of)\s+{_N}\b",
++        rf"\b(?:parmi|among)\s+(?:les|nos|our|the)\s+{_N}\b",
++        rf"\b{_N}\s+{_PERSON}\s*(?:,|\()?\s*(?:dont|including)\b",
++        (
++            rf"\b(?:nous voyageons|on voyage|on part|nous partons|we travel)\s+"
++            rf"(?:a|in a party of)\s+{_N}\b{_NOT_UNIT}"
++        ),
++        rf"\b(?:le groupe compte|the group has|group size)\s*:?\s*{_N}\b",
++    )
++)
++_MORE_PEOPLE = re.compile(
++    rf"^\s*(?:{_GROUP}|{_PERSON})?\s*{_JOIN}\s+(?:(?:an?|un|une|one|my|our|ma|mon|mes|nos|notre|{_N})\s+)?"
++    rf"(?:{_GROUP}|{_PERSON}|{_OTHER_PEOPLE.pattern})\b"
++)
++_ITEM = re.compile(rf"\b{_N}\s+(?:({_PERSON})|({_GROUP})|({_COUPLE}))\b")
++_CHAIN = re.compile(
++    rf"\b{_N}\s+(?:{_GROUP}|{_COUPLE})\b"
++    rf"(?:\s*{_JOIN}\s*(?:les\s+)?{_N}\s+(?:{_GROUP}|{_COUPLE})\b){{1,3}}"
++)
++_FRAME = re.compile(
++    rf"(?:^|[.;!?\n]|,)\s*(?:voyage pour\s+|pour\s+|il y a\s+|ils sont\s+)?{_N}\s+{_PERSON}"
++    rf"(?:\s+qui\s+(?:voyagent|partent))?\s*(?=[.;!?\n,:]|$)"
++)
++_BARE = re.compile(rf"^\s*(?:exactement\s+)?{_N}\s*\.?\s*$")
++
++
++@dataclass(frozen=True)
++class Reading:
++    """What a text says about the head count; ``value`` is None when it does not say it."""
++
++    value: int | None = None
++    source: Source | None = None
++    ambiguous: bool = False  # competing readings: a question is justified
++
++    def __bool__(self) -> bool:
++        return self.value is not None
++
++
++_NOTHING = Reading()
++_AMBIGUOUS = Reading(ambiguous=True)
++
++
++def _valid(value: int | None) -> bool:
++    return value is not None and 1 <= value <= 20
++
++
++def _vague(plain: str, start: int, end: int) -> bool:
++    """A count that is an approximation, a bound or an alternative ("environ 10", "2 ou 3")."""
++    return bool(_BEFORE_VAGUE.search(plain[:start]) or _AFTER_VAGUE.match(plain[end:]))
++
++
++def _weight(match: re.Match) -> int:
++    value = _count(match.group(1)) or 0
++    return 2 * value if match.group(4) else value
++
++
++def read_total(text: str, *, answer: bool = False) -> Reading:
++    """The head count a text states, or nothing. ``answer``: the text answers the question."""
++    plain = _AMOUNT.sub(" ", _without_dates(text))
++    items = list(_ITEM.finditer(plain))
++    chains = [match.span() for match in _CHAIN.finditer(plain)]
++
++    # R1: explicit markers of a total
++    found = []
++    for pattern in _MARKERS:
++        for match in pattern.finditer(plain):
++            if any(start <= match.start(1) < end for start, end in chains):
++                continue  # the first term of a sum, not a total
++            if _vague(plain, match.start(1), match.end(1)):
++                return _AMBIGUOUS
++            if _MORE_PEOPLE.match(plain[match.end(1) :]):
++                return _AMBIGUOUS  # "we are 5 adults and a child": the count is not the total
++            found.append((_count(match.group(1)), match.start(1), match.end(1)))
++    for label in _LABEL.finditer(plain):
++        if not re.search(
++            rf"{_N}\s*$", plain[: label.start()]
++        ):  # "10 voyageurs : 5 à ..." is a list
++            found.append((_count(label.group(1)), label.start(1), label.end(1)))
++    values = {value for value, _, _ in found}
++    if values:
++        frames = {_count(m.group(1)) for m in _FRAME.finditer(plain)} - {None}
++        values |= frames  # a counting sentence that disagrees with a total marker: contradiction
++        if len(values) != 1 or _CORRECTION.search(plain) or _ADDITIVE.search(plain):
++            return _AMBIGUOUS
++        total = next(iter(values))
++        if _RESTRICTION.search(plain) or not _valid(total):
++            return _AMBIGUOUS if _valid(total) else _NOTHING
++        spans = [(start, end) for _, start, end in found]
++        outside = [
++            _count(m.group(1)) or 0
++            for m in items
++            if not any(start <= m.start(1) < end for start, end in spans)
++        ]
++        if any(value > total for value in outside):
++            return _AMBIGUOUS  # a count above the total: a correction or two different groups
++        return Reading(total, "explicit")
++    if _CORRECTION.search(plain) or _SUBGROUP.search(plain) or _RESTRICTION.search(plain):
++        return _AMBIGUOUS if items or _phrases_in(plain) else _NOTHING
++
++    # R2: a closed sum of the groups described, and nobody else
++    if len(chains) > 1:
++        return _AMBIGUOUS
++    for start, end in chains:
++        weights = [_weight(m) for m in _ITEM.finditer(plain, start, end)]
++        inside = [m for m in items if start <= m.start() and m.end() <= end]
++        rest = plain[:start] + " " + plain[end:]
++        if len(inside) == len(items) and not _OTHER_PEOPLE.search(rest):
++            total = sum(weights)
++            return Reading(total, "derived") if _valid(total) else _NOTHING
++        return _AMBIGUOUS
++
++    # R3: the closed idioms and solo phrases, or a count of couples; nobody else may be named
++    phrases = _phrases_in(plain)
++    rest = plain
++    for _, phrase in phrases:
++        rest = rest.replace(phrase, " ")
++    left = list(_ITEM.finditer(rest))
++    couples = [m for m in left if m.group(4)]
++    if phrases or couples:
++        alone = not _OTHER_PEOPLE.search(_ITEM.sub(" ", rest)) and len(left) == len(couples)
++        if phrases and not couples and not left:
++            values = {value for value, _ in phrases}
++            if len(values) == 1 and not _OTHER_PEOPLE.search(rest):
++                return Reading(next(iter(values)), "derived")
++        elif couples and not phrases and len(couples) == 1 and alone:
++            number = _count(couples[0].group(1)) or 0
++            if number <= MAX_COUPLES and _valid(2 * number):
++                return Reading(2 * number, "derived")
++        return _AMBIGUOUS
++
++    # R4: a counting sentence on its own (or the answer to the question)
++    frames = {_count(m.group(1)) for m in _FRAME.finditer(plain)} - {None}
++    if len(frames) > 1:
++        return _AMBIGUOUS
++    if frames:
++        total = next(iter(frames))
++        if len(items) == 1 and _valid(total):
++            return Reading(total, "explicit")
++        return _AMBIGUOUS
++    if answer:
++        bare = _BARE.match(plain)
++        if bare and _valid(_count(bare.group(1))):
++            return Reading(_count(bare.group(1)), "explicit")
++        if len(items) == 1 and not items[0].group(4) and _valid(_count(items[0].group(1))):
++            return Reading(_count(items[0].group(1)), "explicit")
++    return _AMBIGUOUS if items else _NOTHING
++
++
++def _phrases_in(plain: str) -> list[tuple[int, str]]:
++    """The idiom and solo phrases of the closed tables found in a normalised text."""
++    found = [
++        (value, phrase)
++        for phrase, value in _IDIOMS.items()
++        if re.search(rf"\b{re.escape(phrase)}\b", plain)
++    ]
++    found += [(1, phrase) for phrase in _SOLO if re.search(rf"\b{re.escape(phrase)}\b", plain)]
++    return found
++
++
++# --- where a total comes from ---------------------------------------------------------------------
++
++
++def written_counts(text: str) -> Counter:
++    """The small whole numbers a text writes (digits or words), dates and amounts blanked out."""
++    plain = _AMOUNT.sub(" ", _without_dates(text))
++    counts: Counter = Counter()
++    for match in re.finditer(rf"(?<![\d,.\-/€])\b{_N}\b{_NOT_UNIT}", plain):
++        value = _count(match.group(1))
++        if value is not None and match.group(1) not in ("un", "une", "one"):
++            counts[value] += 1
++    return counts
++
++
++def profile_sizes_written(draft: TravelRequestDraft, text: str) -> bool:
++    """Does the text write the size of every profile (each size as often as it is needed)?
++
++    At least two profiles are needed. A single profile is the whole group: its size is the total the
++    model gave, so a number in the text that happens to equal it ("Roughly 8", one side of a
++    contradiction, the size of a subgroup) would let the model vouch for its own total.
++
++    Known limit: this counts the numbers the text writes, not the numbers attached to the groups, so
++    "2 chambres et 3 valises" still counts as the sizes 2 and 3 (pinned by an xfail test). An extra
++    question is preferred to an unjustified confirmation; replacing the count is the next step.
++    """
++    if len(draft.profiles) < 2:
++        return False
++    written = written_counts(text)
++    sizes = Counter(profile.traveller_count for profile in draft.profiles)
++    return all(written[size] >= times for size, times in sizes.items())
++
++
++def travellers_provenance(draft: TravelRequestDraft, text: str) -> Provenance | None:
++    """Origin of the head count of a draft, given the original text of the request.
++
++    ``None`` when the draft holds no total. ``explicit`` / ``derived``: the text says it (a marker, a
++    sum, an idiom, or the sizes of two or more profiles that add up to it). ``model_only``: nothing
++    in the text corroborates the number, or the text says another one.
++    """
++    total = draft.travellers
++    if total is None:
++        return None
++    reading = read_total(text)
++    if reading.value == total and reading.source is not None:
++        return reading.source
++    if reading.value is None and profile_sizes_written(draft, text):
++        return "derived"
++    return "model_only"
++
++
++@dataclass(frozen=True)
++class ProfileConflict:
++    """The profiles cannot be completed to a stated total."""
++
++    represented: int  # people the profiles already account for
++    profile_id: str | None  # the one profile that alone exceeds the total, when it is the case
++
++
++def profile_conflict(draft: TravelRequestDraft, count: int) -> ProfileConflict | None:
++    """A stated total that the profiles contradict, or None.
++
++    One profile smaller than the total is not a conflict (the rest of the group is added by
++    ``fill_travellers``); a profile larger than the total is one, and so are several profiles
++    that do not add up to it. Nothing is forced in those cases: the person is asked again.
++    """
++    if not draft.profiles:
++        return None
++    represented = sum(profile.traveller_count for profile in draft.profiles)
++    if represented == count or (len(draft.profiles) == 1 and represented < count):
++        return None
++    single = draft.profiles[0].profile_id if len(draft.profiles) == 1 else None
++    return ProfileConflict(represented, single)
++
++
++__all__ = [
++    "IDIOMS_EN",
++    "IDIOMS_FR",
++    "SOLO_PHRASES",
++    "ProfileConflict",
++    "Provenance",
++    "Reading",
++    "profile_conflict",
++    "profile_sizes_written",
++    "read_total",
++    "travellers_provenance",
++    "written_counts",
++]
+--- /dev/null
++++ b/tests/head_count_corpus.py
+@@ -0,0 +1,143 @@
++"""Hand-written corpus for the head-count reader: independent of the fine-tuning dataset.
++
++Each case is ``(text, truth)``. ``truth`` is the real total when the text determines it, or ``None``
++when it does not (a subgroup only, another kind of number, a vague or contradictory statement). The
++reader may return the truth or abstain (``None``) on a determinable case; it must return nothing on
++an undeterminable one. Returning any other number is an error.
++
++The phrasings were written for these tests, not taken from ``finetuning/ftbuild``. ``BLIND`` was
++written after the rules were final and has never been used to change them.
++"""
++
++# --- a total is stated or derivable ------------------------------------------------------------
++READABLE = [
++    # explicit markers and counting sentences
++    ("Nous sommes 4 pour ce voyage à Rome.", 4),
++    ("On sera 6 en tout, départ de Lyon.", 6),
++    ("Il y a 5 personnes qui voyagent.", 5),
++    ("Voyageurs : 2.", 2),
++    ("Groupe de 7 personnes, retour le 12 mars.", 7),
++    ("Au total, 9 voyageurs.", 9),
++    ("Nous voyageons à 3.", 3),
++    ("Famille de quatre, budget 400 € chacun.", 4),
++    ("Nous sommes un groupe de huit collègues.", 8),
++    ("We are 4 travelling to Rome.", 4),
++    ("There are 6 of us.", 6),
++    ("A group of 8 friends.", 8),
++    ("Party of 3.", 3),
++    ("5 travellers in total.", 5),
++    ("Nous sommes 12 dans la famille.", 12),
++    ("On est 4 : mon mari, mes deux enfants et moi.", 4),
++    ("Nous sommes 3 adultes.", 3),
++    ("Nous sommes 6 amis.", 6),
++    ("Nous serons quatre.", 4),
++    ("On est deux.", 2),
++    ("9 voyageurs au total.", 9),
++    ("Nous partons à quatre.", 4),
++    ("Réservation pour 3 personnes, Paris-Alger.", 3),
++    ("Total of 4 people.", 4),
++    ("Pour 4 personnes svp.", 4),
++    ("Pour 2 personnes du groupe de 5, ce sera le 28 juin.", 5),
++    ("Nous sommes 6, dont 3 adultes et 2 enfants.", 6),
++    ("Groupe de 5 personnes, dont 2 adultes.", 5),
++    # sums of described groups
++    ("2 adultes et 3 enfants", 5),
++    ("Nous voyageons avec 3 adultes et 2 enfants de 4 et 6 ans.", 5),
++    ("4 adults and 2 children", 6),
++    ("2 grands et 3 petits", 5),
++    ("2 couples et 3 enfants", 7),
++    ("1 adulte, 2 ados et 1 bébé", 4),
++    ("On voyage avec 2 enfants et 2 adultes.", 4),
++    ("Famille : 2 adultes, 2 enfants.", 4),
++    ("2 parents + 3 enfants", 5),
++    ("Nous sommes 2 adultes et 1 enfant.", 3),
++    ("Mon mari, moi et nos 3 enfants.", 5),
++    ("2 adultes, 2 enfants et ma mère.", 5),
++    # closed idioms, solo, couples
++    ("Ma femme et moi partons à Lisbonne.", 2),
++    ("Nous sommes 2 couples.", 4),
++    ("Nous sommes 5 couples.", 10),
++    ("Je voyage seul.", 1),
++    ("Voyage en solo.", 1),
++    ("Une famille de quatre.", 4),
++    ("Mes parents et moi.", 3),
++    ("My husband and I are going to Rome.", 2),
++    ("Nous deux, un week-end à Londres.", 2),
++    ("Just me.", 1),
++    ("Deux amis et moi.", 3),
++    ("Mon frère, ma femme et moi.", 3),
++    ("Ma femme et moi et nos deux enfants.", 4),
++    ("My wife and I.", 2),
++    ("Un couple et ses deux enfants.", 4),
++    ("Trois couples d'amis.", 6),
++]
++
++# --- nothing can be said about the total ---------------------------------------------------------
++UNKNOWABLE = [
++    # a subgroup only
++    ("Deux personnes ont une contrainte de date.", None),
++    ("2 d'entre nous préfèrent les vols directs.", None),
++    ("Sauf 2 personnes qui partent le 5 mars.", None),
++    ("Budget de 300 € par personne, sauf 2 personnes à 120 €.", None),
++    ("Pour 2 personnes du groupe, ce sera le 28 juin.", None),
++    ("Trois d'entre nous ne peuvent pas partir avant le 10.", None),
++    ("Deux de mes amis viennent aussi.", None),
++    ("Quatre personnes veulent un vol direct, les autres s'en moquent.", None),
++    ("Two of us need an aisle seat.", None),
++    ("5 of us are flying direct, the rest don't care.", None),
++    ("Seuls 3 voyageurs exigent le direct.", None),
++    ("Les 2 plus jeunes ont 120 € chacun.", None),
++    ("Un seul d'entre nous refuse les escales.", None),
++    # other kinds of numbers
++    ("Je voudrais partir à 6 heures du matin.", None),
++    ("Nous partons à 6h30.", None),
++    ("Réservez 2 valises cabine.", None),
++    ("Un séjour de 3 nuits à Tokyo.", None),
++    ("Vol AF 1234, terminal 2.", None),
++    ("J'ai 2 enfants de 5 et 7 ans.", None),
++    ("Il y a 4 personnes dans la file d'attente.", None),
++    ("Budget 300 € pour 2 nuits.", None),
++    ("Le vol dure 3 heures.", None),
++    ("2 chambres doubles.", None),
++    ("Nous avons 2 voitures.", None),
++    ("On part à 6 heures.", None),
++    ("Nous sommes 3 jours à Paris.", None),
++    ("We want to leave at 6 pm.", None),
++    ("A 2 week trip.", None),
++    ("Seat 12A please.", None),
++    ("Il y a 3 escales possibles.", None),
++    ("On est le 5 mars.", None),
++    ("Nous sommes le 12.", None),
++    # vague, contradictory, corrected, added to, restricted
++    ("Nous sommes 3... non pardon, 4.", None),
++    ("Nous sommes 4, finalement 5.", None),
++    ("Nous serons 5 ou 6.", None),
++    ("Environ 10 personnes.", None),
++    ("Une dizaine de personnes.", None),
++    ("Au moins 3 personnes.", None),
++    ("Pas plus de 6 voyageurs.", None),
++    ("2 ou 3 personnes.", None),
++    ("Nous sommes 4 et ma mère nous rejoint.", None),
++    ("Nous sommes 5, plus 2 enfants.", None),
++    ("Nous sommes 2 adultes et 2 enfants, mais seulement les adultes voyagent.", None),
++    ("Nous sommes 4, un de nous ne vient pas.", None),
++    ("We are 4, actually 5.", None),
++    ("We were 6 but one dropped out.", None),
++    ("Il y a 2 personnes qui voyagent. Le groupe compte 4 personnes.", None),
++    ("6 voyageurs. En fait, 7.", None),
++    ("Nous sommes 12 couples.", None),
++    ("un budget de 500 € par personne", None),
++    ("Je cherche un vol pour Rome vendredi.", None),
++]
++
++# --- the answer to the question "Combien de personnes voyagent ?" ------------------------------
++ANSWERS = [
++    ("5", 5), ("cinq", 5), ("exactement 4", 4), ("2 adultes", 2), ("trois personnes", 3),
++    ("3 adultes et 1 enfant", 4), ("on sera 6", 6), ("nous sommes 4", 4), ("2", 2), ("deux", 2),
++    ("4 adultes dont 2 retraités", 4),
++    ("oui", None), ("o", None), ("non", None), ("je ne sais pas", None), ("environ 5", None),
++    ("5 ou 6", None), ("Tokyo", None), ("500 euros", None), ("le 12 mars", None),
++]  # fmt: skip
++
++# --- written after the rules were final: never used to change them ---------------------------------
++BLIND: list[tuple[str, int | None]] = []
+--- /dev/null
++++ b/tests/test_head_count.py
+@@ -0,0 +1,659 @@
++"""Head count (audit of 2026-12-08): total versus subgroup, provenance, partial profiles.
++
++The first reader returned the size of a subgroup as the total ("Pour 2 personnes du groupe de 5" ->
++2, "3 adultes et 2 enfants" -> 3), ``fill_travellers`` rewrote a lone profile to the stated total
++(its constraints then applied to everybody), and nothing recorded where a total came from. These
++tests pin the conservative reader (it abstains rather than guesses), the origin of a total, the
++completion of a partial profile, the summary note and the real clarification loop
++(``plan_trip.from_text``, then the whole command with ``--yes``).
++"""
++
++import io
++import json
++import sys
++from datetime import date
++from pathlib import Path
++
++import plan_trip
++import pytest
++from coalition_travel.application.clarification import (
++    clear_travellers,
++    fill_travellers,
++    find_travellers,
++    ground_draft,
++    merge_missing,
++    normalise,
++    replace_travellers,
++)
++from coalition_travel.application.head_count import (
++    IDIOMS_EN,
++    IDIOMS_FR,
++    SOLO_PHRASES,
++    ProfileConflict,
++    profile_conflict,
++    profile_sizes_written,
++    read_total,
++    travellers_provenance,
++    written_counts,
++)
++from coalition_travel.application.request_contracts import TravelRequestDraft
++from coalition_travel.infrastructure.presentation.json_renderer import validate_status_document
++from coalition_travel.infrastructure.presentation.text_renderer import render_request_summary
++from head_count_corpus import ANSWERS, BLIND, READABLE, UNKNOWABLE
++
++ROOT = Path(__file__).resolve().parents[1]
++REF = date(2026, 12, 4)
++
++
++def draft(data) -> TravelRequestDraft:
++    return TravelRequestDraft.model_validate(data)
++
++
++# --- the reader: the examples of the specification ------------------------------------------------
++
++
++@pytest.mark.parametrize(
++    ("text", "total"),
++    [
++        ("Nous sommes 5", 5),
++        ("Au total, 5 voyageurs", 5),
++        ("Groupe de 5 personnes, dont 2 adultes", 5),
++        ("Pour 2 personnes du groupe de 5", 5),
++        ("3 adultes et 2 enfants", 5),
++        ("Nous sommes 2 couples", 4),
++        ("Voyageurs : 4", 4),
++        ("Nous sommes 3 adultes et 2 enfants", 5),
++        ("Nous sommes 6, dont 3 adultes et 2 enfants", 6),
++        ("ma femme et moi", 2),
++        ("Je voyage seul", 1),
++        # the cases that were pinned before and must still be read
++        ("Nous sommes deux personnes", 2),
++        ("nous sommes exactement 2 voyageurs", 2),
++        ("on est 3", 3),
++        ("9 personnes, trois familles", 9),
++    ],
++)
++def test_explicit_markers_sums_and_idioms_give_the_total(text, total):
++    assert find_travellers(text) == total
++
++
++@pytest.mark.parametrize(
++    "text",
++    [
++        "Deux personnes ont une contrainte de date.",  # a subgroup: the total is unknown
++        "un budget de 500 € par personne",
++        "Pour 2 personnes du groupe, ce sera le 28 juin.",
++        "2 personnes partent avant le 10, 3 personnes après le 20.",  # competing counts
++        "Nous sommes 3 ou 4.",
++    ],
++)
++def test_a_subgroup_or_competing_counts_give_nothing(text):
++    assert find_travellers(text) is None
++
++
++def test_the_size_of_a_subgroup_is_never_the_total_even_with_a_stated_total():
++    # a counting sentence that disagrees with the marker: the reader abstains, it never picks the 2
++    assert find_travellers("Nous sommes 8. Pour 2 personnes, départ après le 10.") in (8, None)
++    assert find_travellers("Pour 2 personnes du groupe de 5 : budget 100 €.") == 5
++
++
++def test_a_reading_says_how_it_was_obtained():
++    assert read_total("Nous sommes 5").source == "explicit"
++    assert read_total("3 adultes et 2 enfants").source == "derived"
++    assert read_total("Nous sommes 2 couples").source == "derived"
++    ambiguous = read_total("Nous serons 5 ou 6.")
++    assert (ambiguous.value, ambiguous.ambiguous) == (None, True)
++    assert not read_total("Je cherche un vol pour Rome")
++
++
++def test_a_bare_number_is_an_answer_only_when_the_question_was_asked():
++    assert find_travellers("5") is None
++    assert find_travellers("5", bare_number_allowed=True) == 5
++    assert find_travellers("2 adultes", bare_number_allowed=True) == 2
++    assert find_travellers("2 adultes") is None  # alone, in a request: perhaps only the adults
++
++
++# --- the hand-written corpus: errors and abstention -------------------------------------------------
++
++
++def measure(cases, *, answer=False):
++    """(errors, readable cases read right, readable cases abstained on, unknowable cases)."""
++    errors, right, abstained, unknowable = [], 0, 0, 0
++    for text, truth in cases:
++        value = read_total(text, answer=answer).value
++        if truth is None:
++            unknowable += 1
++            if value is not None:
++                errors.append((text, truth, value))
++        elif value == truth:
++            right += 1
++        elif value is None:
++            abstained += 1
++        else:
++            errors.append((text, truth, value))
++    return errors, right, abstained, unknowable
++
++
++def test_no_error_on_the_hand_written_corpus_and_the_abstention_is_bounded():
++    errors, right, abstained, _ = measure(READABLE)
++    assert errors == []
++    assert right + abstained == len(READABLE)
++    assert abstained / len(READABLE) <= 0.30  # it must not abstain its way to zero errors
++
++
++def test_nothing_is_read_where_nothing_can_be_said():
++    errors, _, _, unknowable = measure(UNKNOWABLE)
++    assert errors == []
++    assert unknowable == len(UNKNOWABLE)
++
++
++def test_answers_to_the_question_are_read_without_error():
++    errors, right, abstained, _ = measure(ANSWERS, answer=True)
++    assert errors == []
++    assert abstained == 0  # every determinable answer of the corpus is read
++    assert right == sum(1 for _, truth in ANSWERS if truth is not None)
++
++
++def test_the_blind_batch_has_no_error():
++    """Written after the rules were final; it never changed them."""
++    errors, _, _, _ = measure(BLIND)
++    assert errors == []
++
++
++# --- the dataset (in-sample: the rules were tuned looking at it) --------------------------------------
++
++
++def dataset_rows():
++    path = ROOT / "data" / "finetuning" / "v0.2.1" / "audit_dataset.jsonl"
++    if not path.is_file():
++        pytest.skip("the fine-tuning dataset is not in this checkout")
++    rows = [json.loads(line) for line in path.open(encoding="utf-8")]
++    return [row for row in rows if row["split"] in ("train", "validation")]  # the test set: never
++
++
++def test_the_reader_never_returns_a_wrong_total_on_the_dataset():
++    wrong, with_profiles, read_profiles = [], 0, 0
++    for row in dataset_rows():
++        label = row["expected"]
++        value = read_total(row["text"]).value
++        if label["profiles"] and label["travellers"] is not None:
++            with_profiles += 1
++            read_profiles += value == label["travellers"]
++        if value is not None and value != label["travellers"]:
++            wrong.append((row["id"], label["travellers"], value))
++    assert wrong == []  # also for the 129 profile examples: never the size of a subgroup
++    assert with_profiles == 129
++    assert read_profiles >= 40  # the reader still reads a good part of them
++
++
++# --- the tables are the dataset's -----------------------------------------------------------------
++
++
++def banks():
++    sys.path.insert(0, str(ROOT / "finetuning"))
++    try:
++        from ftbuild import banks
++    except ImportError:
++        pytest.skip("the fine-tuning kit is not in this checkout")
++    finally:
++        sys.path.remove(str(ROOT / "finetuning"))
++    return banks
++
++
++def test_the_idiom_tables_equal_the_dataset_banks():
++    source = banks()
++    assert IDIOMS_FR == source.IDIOMS_FR
++    assert IDIOMS_EN == source.IDIOMS_EN
++
++
++def test_the_solo_phrases_equal_the_dataset_banks():
++    source = banks()
++    dataset = {
++        normalise(entry).rstrip(".")
++        for key in ("fr.trav.solo", "en.trav.solo")
++        for entry in source.B[key]
++    }
++    assert {normalise(phrase) for phrase in SOLO_PHRASES} == dataset
++
++
++# --- where a total comes from --------------------------------------------------------------------------
++
++BASE = {"destination": "Tokyo", "budget_per_person": "500"}
++
++
++@pytest.mark.parametrize(
++    ("text", "total", "origin"),
++    [
++        ("Nous sommes 5 pour Tokyo.", 5, "explicit"),
++        ("Tokyo : 3 adultes et 2 enfants.", 5, "derived"),
++        ("Tokyo, ma femme et moi.", 2, "derived"),
++        ("Un voyage à Tokyo avec des amis.", 5, "model_only"),
++        ("Nous sommes 4 pour Tokyo.", 5, "model_only"),  # the text says another number
++        ("Nous serons 5 ou 6 à Tokyo.", 5, "model_only"),
++    ],
++)
++def test_the_origin_of_a_total(text, total, origin):
++    assert travellers_provenance(draft({**BASE, "travellers": total}), text) == origin
++
++
++def test_no_total_means_no_origin():
++    assert travellers_provenance(draft(BASE), "Nous sommes 5") is None
++
++
++def test_the_sizes_of_all_the_profiles_corroborate_their_sum():
++    profiles = [{"profile_id": f"g{k}", "traveller_count": n} for k, n in enumerate((5, 3, 2))]
++    request = draft({**BASE, "travellers": 10, "profiles": profiles})
++    text = "Tokyo : 5 à 120 euros, 3 à 200 euros et 2 à 150 euros par personne."
++    assert profile_sizes_written(request, text)
++    assert travellers_provenance(request, text) == "derived"
++    assert travellers_provenance(request, "Tokyo : 5 à 120 euros et 3 à 200 euros.") == "model_only"
++
++
++def test_the_word_one_is_not_a_written_size():
++    assert written_counts("un vol pour une personne le 5 mars à 300 €")[1] == 0
++    profiles = [
++        {"profile_id": "a", "traveller_count": 1},
++        {"profile_id": "b", "traveller_count": 2},
++    ]
++    request = draft({**BASE, "travellers": 3, "profiles": profiles})
++    assert travellers_provenance(request, "un d'entre nous et 2 autres") == "model_only"
++
++
++# --- a profile cannot vouch for the total it belongs to (review of 2026-12-08) -----------------------
++
++
++def one_group(total):
++    """The shape a model gives when it puts the whole group in a single profile."""
++    profile = {"profile_id": "groupe", "traveller_count": total}
++    return draft({**BASE, "travellers": total, "profiles": [profile]})
++
++
++@pytest.mark.parametrize(
++    ("text", "total"),
++    [
++        ("Roughly 8 travellers. Up to 100 euros each.", 8),  # approximate: the reader abstains
++        ("Il y a 2 personnes qui voyagent. Le groupe compte 4 personnes.", 2),  # a contradiction
++        ("8 d'entre nous veulent un vol direct.", 8),  # the size of a subgroup, taken for the group
++        ("Nous serons 8 ou 9 personnes.", 8),  # two possible totals
++    ],
++)
++def test_a_single_profile_cannot_vouch_for_its_own_total(text, total):
++    request = one_group(total)
++    assert read_total(text).value is None  # nothing in the text says the total
++    assert not profile_sizes_written(request, text)
++    assert travellers_provenance(request, text) == "model_only"
++
++
++def test_two_profiles_whose_sizes_the_text_writes_still_corroborate_their_sum():
++    profiles = [
++        {"profile_id": "a", "traveller_count": 5},
++        {"profile_id": "b", "traveller_count": 2},
++    ]
++    request = draft({**BASE, "travellers": 7, "profiles": profiles})
++    text = "5 personnes : sans Orvalis. 2 personnes : sans Northstar."
++    assert read_total(text).value is None  # the reader alone does not say 7
++    assert profile_sizes_written(request, text)
++    assert travellers_provenance(request, text) == "derived"
++
++
++@pytest.mark.parametrize(
++    "text",
++    [
++        "Tokyo, 2 nuits puis 3 jours sur place.",
++        "Tokyo, 2 € puis 3 euros.",
++        "Vol à 2 heures, retour à 3 h.",
++        "Tokyo, départ le 2 mars, retour le 3 avril.",
++    ],
++)
++def test_sizes_written_as_durations_amounts_hours_or_dates_do_not_count(text):
++    profiles = [
++        {"profile_id": "a", "traveller_count": 2},
++        {"profile_id": "b", "traveller_count": 3},
++    ]
++    request = draft({**BASE, "travellers": 5, "profiles": profiles})
++    assert not profile_sizes_written(request, text)
++    assert travellers_provenance(request, text) == "model_only"
++
++
++@pytest.mark.xfail(
++    strict=True,
++    reason="known limit: the count of numbers does not look at what a number counts; the next "
++    "step attaches the sizes to the groups",
++)
++def test_sizes_written_for_other_things_should_not_count():
++    profiles = [
++        {"profile_id": "a", "traveller_count": 2},
++        {"profile_id": "b", "traveller_count": 3},
++    ]
++    request = draft({**BASE, "travellers": 5, "profiles": profiles})
++    assert travellers_provenance(request, "Tokyo, il nous faut 2 chambres et 3 valises.") == (
++        "model_only"
++    )
++
++
++# --- a profile is a subgroup: it is completed, never overwritten ---------------------------------------
++
++PARTIAL = {
++    **BASE,
++    "profiles": [{"profile_id": "p1", "traveller_count": 2, "departure_after": "2026-12-20"}],
++}
++
++
++def test_a_partial_profile_is_kept_and_the_rest_of_the_group_is_added():
++    filled = fill_travellers(draft(PARTIAL), 5)
++    first, rest = filled.profiles
++    assert filled.travellers == 5
++    assert (first.profile_id, first.traveller_count) == ("p1", 2)
++    assert first.departure_after == date(2026, 12, 20)  # its constraint is intact
++    assert (rest.profile_id, rest.traveller_count) == ("autres", 3)
++    assert rest.departure_after is None and rest.budget_per_person is None  # nothing of its own
++
++
++def test_the_added_profile_gets_a_unique_name():
++    crowded = {**PARTIAL, "profiles": [{"profile_id": "autres", "traveller_count": 2}]}
++    names = [profile.profile_id for profile in fill_travellers(draft(crowded), 4).profiles]
++    assert names == ["autres", "autres-2"]
++
++
++def test_a_profile_that_already_covers_the_total_is_untouched():
++    request = draft({**PARTIAL, "profiles": [{"profile_id": "p1", "traveller_count": 4}]})
++    filled = fill_travellers(request, 4)
++    assert (filled.travellers, [p.traveller_count for p in filled.profiles]) == (4, [4])
++
++
++def test_a_profile_larger_than_the_total_is_a_contradiction_nothing_is_forced():
++    request = draft({**BASE, "profiles": [{"profile_id": "p1", "traveller_count": 5}]})
++    assert fill_travellers(request, 3) == request
++    assert profile_conflict(request, 3) == ProfileConflict(represented=5, profile_id="p1")
++
++
++def test_several_profiles_that_do_not_add_up_are_not_forced():
++    profiles = [{"profile_id": f"f{k}", "traveller_count": n} for k, n in enumerate((3, 3, 2))]
++    request = draft({**BASE, "profiles": profiles})
++    assert merge_missing(request, {"travellers": 9}).travellers is None
++    assert profile_conflict(request, 9) == ProfileConflict(represented=8, profile_id=None)
++    assert profile_conflict(request, 8) is None
++
++
++def test_the_total_replaces_the_models_and_can_be_dropped():
++    request = draft({**BASE, "travellers": 5})
++    assert replace_travellers(request, 6).travellers == 6
++    assert clear_travellers(request).travellers is None
++    kept = clear_travellers(draft({**PARTIAL, "travellers": None})).profiles
++    assert [profile.traveller_count for profile in kept] == [2]
++
++
++def test_grounding_completes_a_partial_profile_from_the_total_in_the_text():
++    text = "Pour 2 personnes du groupe de 5, départ après le 20 décembre."
++    grounded = ground_draft(draft(PARTIAL), text, REF)
++    assert grounded.travellers == 5
++    assert [profile.traveller_count for profile in grounded.profiles] == [2, 3]
++
++
++# --- the summary ---------------------------------------------------------------------------------------
++
++
++def test_without_notes_the_summary_is_what_it_always_was():
++    request = draft({**BASE, "travellers": 5})
++    plain = render_request_summary(request)
++    assert render_request_summary(request, notes=None) == plain
++    assert render_request_summary(request, notes={}) == plain
++    assert render_request_summary(request, notes={"travellers": "explicit"}) == plain
++    assert "- voyageurs : 5\n" in plain
++
++
++def test_a_derived_or_unconfirmed_total_is_said_in_the_summary():
++    request = draft({**BASE, "travellers": 5})
++    derived = render_request_summary(request, notes={"travellers": "derived"})
++    unconfirmed = render_request_summary(request, notes={"travellers": "model_only"})
++    assert "- voyageurs : 5 (déduit de votre demande)\n" in derived
++    assert "- voyageurs : 5 (à vérifier)\n" in unconfirmed
++
++
++def test_the_note_also_appears_in_the_summary_of_a_route_request():
++    route = {**BASE, "origin": "Lyon", "trip_type": "one_way", "travellers": 4}
++    summary = render_request_summary(draft(route), notes={"travellers": "derived"})
++    assert "- voyageurs : 4 (déduit de votre demande)\n" in summary
++
++
++# --- the real clarification loop ---------------------------------------------------------------------
++
++ROUTE = {
++    "origin": "Lyon",
++    "destination": "Alger",
++    "budget_per_person": "500",
++    "profiles": [],
++}
++NO_COUNT = "Nous partons de Lyon pour Alger avec un budget de 500 € par personne."
++ROUND_1 = "aller-retour"
++ROUND_2 = "départ le 10 décembre, retour le 15 décembre"
++
++
++class Scripted:
++    """Extractor returning scripted drafts (a stand-in for the model)."""
++
++    provider_name, model = "scripted", "scripted"
++
++    def __init__(self, *outputs):
++        self.outputs, self.calls = list(outputs), 0
++
++    def __call__(self, *args, **kwargs):  # used as the class the command instantiates
++        return self
++
++    async def extract(self, text, reference_date):
++        self.calls += 1
++        return draft(self.outputs.pop(0))
++
++
++def loop(text, answers, extractor, *, source="llm", assume_yes=False):
++    command = plan_trip._Command(
++        io.StringIO("".join(f"{answer}\n" for answer in answers)),
++        io.StringIO(),
++        io.StringIO(),
++        {},
++        None,
++        None,
++        REF,
++    )
++    command.reference_date, command.source, command.assume_yes = REF, source, assume_yes
++    return command.from_text(text, extractor), command
++
++
++def stderr(command):
++    return command.stderr.getvalue()
++
++
++def test_a_total_the_text_states_is_never_asked_back_through_several_rounds():
++    extractor = Scripted({**ROUTE, "travellers": 5})
++    text = "Nous sommes 5. " + NO_COUNT
++    result, command = loop(text, [ROUND_1, ROUND_2], extractor)
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert result.travellers == 5
++    assert stderr(command).count("Précision ") == 2
++    assert "Je n'ai pas trouvé" not in stderr(command)
++    assert command.summary_notes == {}
++
++
++def test_a_derived_total_stays_derived_through_the_rounds():
++    extractor = Scripted({**ROUTE, "travellers": 5})
++    text = "3 adultes et 2 enfants. " + NO_COUNT
++    result, command = loop(text, [ROUND_1, ROUND_2], extractor)
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert "Je n'ai pas trouvé" not in stderr(command)
++    assert command.summary_notes == {"travellers": "derived"}
++
++
++def test_a_total_only_the_model_gave_is_asked_back_and_confirmed_with_o():
++    extractor = Scripted({**ROUTE, "travellers": 5})
++    result, command = loop(NO_COUNT, [ROUND_1, ROUND_2, "o"], extractor)
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert result.travellers == 5
++    assert "Précision 3/3 : Je n'ai pas trouvé le nombre de voyageurs" in stderr(command)
++    assert "(proposition : 5)" in stderr(command)
++    assert command.summary_notes == {}  # the person said it
++
++
++def test_the_person_corrects_the_proposed_total_with_a_number():
++    extractor = Scripted({**ROUTE, "travellers": 5})
++    result, command = loop(NO_COUNT, [ROUND_1, ROUND_2, "6"], extractor)
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert result.travellers == 6
++
++
++def test_refusing_the_proposed_total_brings_back_the_plain_question():
++    model = {**ROUTE, "trip_type": "round_trip", "travellers": 5}
++    text = "Aller-retour de Lyon à Alger, 500 € par personne."
++    result, command = loop(text, [ROUND_2, "non", "4 personnes"], Scripted(model))
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert result.travellers == 4
++    assert "Précision 3/3 : Combien de personnes voyagent ?" in stderr(command)
++
++
++def test_an_unintelligible_confirmation_uses_the_rounds_then_asks_for_the_total():
++    extractor = Scripted({**ROUTE, "travellers": 5})
++    answers = [ROUND_1, ROUND_2, "peut-être", "hmm"]  # the third round is the confirmation
++    result, command = loop(NO_COUNT, answers, extractor)
++    assert isinstance(result, dict), stderr(command)
++    assert (result["status"], result["missing_fields"], result["rounds"]) == (
++        "needs_clarification",
++        ["travellers"],
++        3,
++    )
++    assert stderr(command).count("Précision ") == 3  # the fourth answer is never read
++
++
++def test_yes_mode_never_assumes_a_total_only_the_model_gave():
++    extractor = Scripted({**ROUTE, "travellers": 5})
++    result, command = loop(NO_COUNT, [ROUND_1, ROUND_2], extractor, assume_yes=True)
++    assert isinstance(result, dict), stderr(command)
++    assert (result["status"], result["missing_fields"]) == ("needs_clarification", ["travellers"])
++    assert stderr(command).count("Précision ") == 2  # no confirmation question was asked
++
++
++def test_the_end_of_the_input_leaves_a_model_total_unconfirmed():
++    extractor = Scripted({**ROUTE, "travellers": 5})
++    result, command = loop(NO_COUNT, [ROUND_1, ROUND_2], extractor)  # nothing left to read
++    assert isinstance(result, dict), stderr(command)
++    assert (result["status"], result["missing_fields"]) == ("needs_clarification", ["travellers"])
++    assert result["rounds"] == 2
++
++
++def test_a_recorded_draft_is_not_a_guess_so_nothing_is_asked_back():
++    extractor = Scripted({**ROUTE, "travellers": 5})
++    result, command = loop(NO_COUNT, [ROUND_1, ROUND_2], extractor, source="replay")
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert "Je n'ai pas trouvé" not in stderr(command)
++
++
++def test_a_single_group_profile_does_not_hide_a_total_only_the_model_gave():
++    group = [{"profile_id": "groupe", "traveller_count": 8}]
++    model = {**ROUTE, "travellers": 8, "profiles": group}
++    text = "Roughly 8 travellers, from Lyon to Alger, 500 € par personne."
++    result, command = loop(text, [ROUND_1, ROUND_2, "o"], Scripted(model))
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert "(proposition : 8)" in stderr(command)  # asked back: the profile does not corroborate it
++    assert command.summary_notes == {}  # the person said it
++
++
++def test_a_partial_profile_is_completed_in_the_real_loop_and_keeps_its_constraint():
++    model = {
++        **ROUTE,
++        "profiles": [{"profile_id": "p1", "traveller_count": 2, "direct_flight": "required"}],
++    }
++    text = "Pour 2 personnes du groupe de 5, vol direct. " + NO_COUNT
++    result, command = loop(text, [ROUND_1, ROUND_2], Scripted(model))
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert result.travellers == 5
++    first, rest = result.profiles
++    assert (first.traveller_count, first.direct_flight) == (2, "required")
++    assert (rest.traveller_count, rest.direct_flight) == (3, None)
++    assert "Je n'ai pas trouvé" not in stderr(command)  # the total is written in the text
++
++
++def test_a_profile_larger_than_the_stated_total_is_a_contradiction_that_is_asked_again():
++    model = {**ROUTE, "profiles": [{"profile_id": "p1", "traveller_count": 5}]}
++    text = "Nous sommes 3. " + NO_COUNT
++    result, command = loop(text, ["5 personnes", ROUND_1, ROUND_2], Scripted(model))
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert "Contradiction : le profil « p1 » compte 5 personne(s), plus que les 3 annoncée(s)." in (
++        stderr(command)
++    )
++    assert (result.travellers, [p.traveller_count for p in result.profiles]) == (5, [5])
++
++
++def test_a_correction_that_the_profiles_contradict_is_asked_again():
++    model = {
++        **ROUTE,
++        "trip_type": "round_trip",
++        "departure_after": "2026-12-10",
++        "departure_before": "2026-12-10",
++        "return_after": "2026-12-15",
++        "return_before": "2026-12-15",
++        "travellers": 5,
++        "profiles": [
++            {"profile_id": "a", "traveller_count": 2},
++            {"profile_id": "b", "traveller_count": 3},
++        ],
++    }
++    text = "Aller-retour Lyon Alger, départ le 10 décembre, retour le 15 décembre, 500 € chacun."
++    result, command = loop(text, ["6", "5"], Scripted(model))
++    assert "Contradiction : les profils décrits comptent 5 personne(s), pas 6." in stderr(command)
++    assert isinstance(result, TravelRequestDraft), stderr(command)
++    assert result.travellers == 5
++
++
++# --- the whole command, with --yes ------------------------------------------------------------------
++
++DATE = ["--reference-date", "2026-11-19"]
++TOKYO = {"destination": "Tokyo", "budget_per_person": "500"}
++
++
++def command_run(monkeypatch, model, text, *extra):
++    monkeypatch.setattr(plan_trip, "OllamaStructuredRequestExtractor", Scripted(model))
++    out, err = io.StringIO(), io.StringIO()
++    code = plan_trip.run(
++        ["--prompt", text, *DATE, "--yes", "--json", *extra],
++        stdin=io.StringIO(""),
++        stdout=out,
++        stderr=err,
++        environ={},
++    )
++    return code, out.getvalue(), err.getvalue()
++
++
++def test_yes_stops_on_a_total_the_text_does_not_say(monkeypatch):
++    code, out, err = command_run(monkeypatch, {**TOKYO, "travellers": 8}, "Un voyage à Tokyo")
++    document = json.loads(out)
++    assert code == validate_status_document(document) == 2
++    assert (document["status"], document["missing_fields"]) == (
++        "needs_clarification",
++        ["travellers"],
++    )
++    assert "Demande comprise" not in err  # nothing was validated, nothing was simulated
++
++
++def test_yes_goes_on_when_the_text_corroborates_the_total_and_says_how(monkeypatch):
++    model = {**TOKYO, "travellers": 8}
++    code, _, err = command_run(monkeypatch, model, "Tokyo, 5 adultes et 3 enfants")
++    assert code == 0, err
++    assert "- voyageurs : 8 (déduit de votre demande)" in err
++
++
++def test_yes_goes_on_without_a_note_when_the_total_is_written(monkeypatch):
++    model = {**TOKYO, "travellers": 8}
++    code, _, err = command_run(monkeypatch, model, "Nous sommes 8 pour Tokyo")
++    assert code == 0, err
++    assert "- voyageurs : 8\n" in err
++
++
++def test_yes_stops_when_only_a_single_group_profile_corroborates_the_total(monkeypatch):
++    group = [{"profile_id": "groupe", "traveller_count": 8}]
++    model = {**TOKYO, "travellers": 8, "profiles": group}
++    code, out, err = command_run(monkeypatch, model, "Tokyo, roughly 8 travellers")
++    document = json.loads(out)
++    assert code == validate_status_document(document) == 2
++    assert (document["status"], document["missing_fields"]) == (
++        "needs_clarification",
++        ["travellers"],
++    )
++    assert "Demande comprise" not in err

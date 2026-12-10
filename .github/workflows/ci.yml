@@ -1,6 +1,6 @@
 # Offline continuous integration for CoalitionTravel.
-# No job here calls Ollama or any external service: the LLM and RAG measurements are
-# run by hand (docs/FINAL_LLM_EVALUATION.md, docs/FINAL_RAG_EVALUATION.md).
+# No job here calls Ollama or any external service (the real-model tests are opt-in:
+# COALITION_REAL_OLLAMA=1): the LLM and RAG measurements are run by hand (docs/FINAL_LLM_EVALUATION.md, docs/FINAL_RAG_EVALUATION.md).
 name: ci
 
 on:
@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install the package and the development tools
-        run: python -m pip install -e '.[dev]'
+        run: python -m pip install -e '.[dev,app]'
       # A real Python 3.10 is needed by the grammar tests (test_*python310*);
       # without it they are skipped, so the job installs one next to the main interpreter.
       - uses: actions/setup-python@v5
@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Reinstall on the main interpreter
-        run: python -m pip install -e '.[dev]'
+        run: python -m pip install -e '.[dev,app]'
       - name: Ruff
         run: |
           ruff check Multi-Agent/coalition_travel Multi-Agent/plan_trip.py tests
@@ -87,5 +87,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      - run: python -m pip install -e '.[dev]'
+      - run: python -m pip install -e '.[dev,app]'
       - run: PYTHONHASHSEED=0 python -m pytest -q

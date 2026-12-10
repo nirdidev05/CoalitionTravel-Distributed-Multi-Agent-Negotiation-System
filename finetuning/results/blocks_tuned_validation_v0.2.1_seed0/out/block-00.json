@@ -1,0 +1,746 @@
+{
+  "samples": 15,
+  "request_exact_match": 1.0,
+  "field_exact_match": {
+    "destination": 1.0,
+    "travellers": 1.0,
+    "budget_per_person": 1.0,
+    "indicative_budget_per_person": 1.0,
+    "currency": 1.0,
+    "departure_after": 1.0,
+    "arrival_before": 1.0,
+    "direct_flight": 1.0,
+    "excluded_suppliers": 1.0,
+    "profiles": 1.0,
+    "origin": 1.0,
+    "trip_type": 1.0,
+    "departure_before": 1.0,
+    "return_after": 1.0,
+    "return_before": 1.0
+  },
+  "profile_count_exact_match": 1.0,
+  "profile_traveller_counts_exact_match": 1.0,
+  "profile_constraints_exact_match": 1.0,
+  "profile_exact_match": 1.0,
+  "provider": "ollama",
+  "model": "qwen2.5-7b-coalition-s0",
+  "successful_calls": 15,
+  "failed_calls": 0,
+  "mean_latency_ms": 18437.230499857105,
+  "p50_latency_ms": 17351.646208029706,
+  "p95_latency_ms": 27519.775375025347,
+  "errors": [],
+  "status_exact_match": 1.0,
+  "status_confusion_matrix": {
+    "invalid": {
+      "invalid": 0,
+      "needs_clarification": 0,
+      "ready": 0,
+      "extraction_error": 0
+    },
+    "needs_clarification": {
+      "invalid": 0,
+      "needs_clarification": 7,
+      "ready": 0,
+      "extraction_error": 0
+    },
+    "ready": {
+      "invalid": 0,
+      "needs_clarification": 0,
+      "ready": 8,
+      "extraction_error": 0
+    },
+    "extraction_error": {
+      "invalid": 0,
+      "needs_clarification": 0,
+      "ready": 0,
+      "extraction_error": 0
+    }
+  },
+  "clarification_metrics": {
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "invalid_request_metrics": {
+    "precision": 0.0,
+    "recall": 0.0
+  },
+  "examples": [
+    {
+      "id": "val-0001",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "Hambourg",
+        "travellers": 10,
+        "budget_per_person": "160",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-04-02",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "CloudWing"
+        ],
+        "profiles": [],
+        "origin": "Marseille",
+        "trip_type": "round_trip",
+        "departure_before": "2028-04-09",
+        "return_after": "2028-04-15",
+        "return_before": "2028-04-21"
+      },
+      "actual": {
+        "destination": "Hambourg",
+        "travellers": 10,
+        "budget_per_person": "160",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-04-02",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "CloudWing"
+        ],
+        "profiles": [],
+        "origin": "Marseille",
+        "trip_type": "round_trip",
+        "departure_before": "2028-04-09",
+        "return_after": "2028-04-15",
+        "return_before": "2028-04-21"
+      },
+      "latency_ms": 27519.775375025347
+    },
+    {
+      "id": "val-0002",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "Alger",
+        "travellers": 2,
+        "budget_per_person": null,
+        "indicative_budget_per_person": "900",
+        "currency": "EUR",
+        "departure_after": "2028-02-01",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "CloudWing"
+        ],
+        "profiles": [],
+        "origin": "Valence",
+        "trip_type": "one_way",
+        "departure_before": "2028-02-29",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Alger",
+        "travellers": 2,
+        "budget_per_person": null,
+        "indicative_budget_per_person": "900",
+        "currency": "EUR",
+        "departure_after": "2028-02-01",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "CloudWing"
+        ],
+        "profiles": [],
+        "origin": "Valence",
+        "trip_type": "one_way",
+        "departure_before": "2028-02-29",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 15674.532457953319
+    },
+    {
+      "id": "val-0003",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Sétif",
+        "travellers": null,
+        "budget_per_person": "600.9",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-10-23",
+        "arrival_before": null,
+        "direct_flight": "preferred",
+        "excluded_suppliers": [
+          "CloudWing",
+          "Northstar"
+        ],
+        "profiles": [],
+        "origin": "Amsterdam",
+        "trip_type": "one_way",
+        "departure_before": "2028-10-23",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Sétif",
+        "travellers": null,
+        "budget_per_person": "600.9",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-10-23",
+        "arrival_before": null,
+        "direct_flight": "preferred",
+        "excluded_suppliers": [
+          "CloudWing",
+          "Northstar"
+        ],
+        "profiles": [],
+        "origin": "Amsterdam",
+        "trip_type": "one_way",
+        "departure_before": "2028-10-23",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 17035.42200004449
+    },
+    {
+      "id": "val-0004",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "Budapest",
+        "travellers": 2,
+        "budget_per_person": "800",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-09-03",
+        "arrival_before": null,
+        "direct_flight": "preferred",
+        "excluded_suppliers": [
+          "CloudWing",
+          "Brisolis",
+          "Northstar"
+        ],
+        "profiles": [],
+        "origin": "Ghardaïa",
+        "trip_type": "round_trip",
+        "departure_before": "2028-09-03",
+        "return_after": "2028-09-20",
+        "return_before": "2028-09-20"
+      },
+      "actual": {
+        "destination": "Budapest",
+        "travellers": 2,
+        "budget_per_person": "800",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-09-03",
+        "arrival_before": null,
+        "direct_flight": "preferred",
+        "excluded_suppliers": [
+          "CloudWing",
+          "Brisolis",
+          "Northstar"
+        ],
+        "profiles": [],
+        "origin": "Ghardaïa",
+        "trip_type": "round_trip",
+        "departure_before": "2028-09-03",
+        "return_after": "2028-09-20",
+        "return_before": "2028-09-20"
+      },
+      "latency_ms": 21685.153541970067
+    },
+    {
+      "id": "val-0005",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "Hambourg",
+        "travellers": 2,
+        "budget_per_person": "5000",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-09-24",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Lille",
+        "trip_type": "round_trip",
+        "departure_before": "2028-09-24",
+        "return_after": "2028-10-10",
+        "return_before": "2028-10-10"
+      },
+      "actual": {
+        "destination": "Hambourg",
+        "travellers": 2,
+        "budget_per_person": "5000",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-09-24",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Lille",
+        "trip_type": "round_trip",
+        "departure_before": "2028-09-24",
+        "return_after": "2028-10-10",
+        "return_before": "2028-10-10"
+      },
+      "latency_ms": 19500.369624991436
+    },
+    {
+      "id": "val-0006",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": null,
+        "travellers": 3,
+        "budget_per_person": "475",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-08-26",
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [
+          "Calanqua"
+        ],
+        "profiles": [],
+        "origin": "Ghardaïa",
+        "trip_type": "round_trip",
+        "departure_before": "2028-08-26",
+        "return_after": "2028-09-09",
+        "return_before": "2028-09-09"
+      },
+      "actual": {
+        "destination": null,
+        "travellers": 3,
+        "budget_per_person": "475",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-08-26",
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [
+          "Calanqua"
+        ],
+        "profiles": [],
+        "origin": "Ghardaïa",
+        "trip_type": "round_trip",
+        "departure_before": "2028-08-26",
+        "return_after": "2028-09-09",
+        "return_before": "2028-09-09"
+      },
+      "latency_ms": 20217.9603750119
+    },
+    {
+      "id": "val-0007",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Paris",
+        "travellers": 5,
+        "budget_per_person": "360",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2027-10-09",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Vienne",
+        "trip_type": null,
+        "departure_before": "2027-10-09",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Paris",
+        "travellers": 5,
+        "budget_per_person": "360",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2027-10-09",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Vienne",
+        "trip_type": null,
+        "departure_before": "2027-10-09",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 17025.392374955118
+    },
+    {
+      "id": "val-0008",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "sétif",
+        "travellers": 10,
+        "budget_per_person": "1000",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2027-01-18",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "valence",
+        "trip_type": null,
+        "departure_before": "2027-01-18",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "sétif",
+        "travellers": 10,
+        "budget_per_person": "1000",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2027-01-18",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "valence",
+        "trip_type": null,
+        "departure_before": "2027-01-18",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 16731.565749971196
+    },
+    {
+      "id": "val-0009",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "ghardaïa",
+        "travellers": 3,
+        "budget_per_person": "250",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-06-30",
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [
+          "oasis lines",
+          "skyways"
+        ],
+        "profiles": [],
+        "origin": "bordeaux",
+        "trip_type": "round_trip",
+        "departure_before": "2028-07-04",
+        "return_after": "2028-07-18",
+        "return_before": "2028-07-18"
+      },
+      "actual": {
+        "destination": "ghardaïa",
+        "travellers": 3,
+        "budget_per_person": "250",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-06-30",
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [
+          "oasis lines",
+          "skyways"
+        ],
+        "profiles": [],
+        "origin": "bordeaux",
+        "trip_type": "round_trip",
+        "departure_before": "2028-07-04",
+        "return_after": "2028-07-18",
+        "return_before": "2028-07-18"
+      },
+      "latency_ms": 19625.50654099323
+    },
+    {
+      "id": "val-0010",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "Oran",
+        "travellers": 9,
+        "budget_per_person": "900",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2027-10-20",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "AeroSun"
+        ],
+        "profiles": [],
+        "origin": "Strasbourg",
+        "trip_type": "round_trip",
+        "departure_before": "2027-10-20",
+        "return_after": "2027-10-24",
+        "return_before": "2027-10-24"
+      },
+      "actual": {
+        "destination": "Oran",
+        "travellers": 9,
+        "budget_per_person": "900",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2027-10-20",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "AeroSun"
+        ],
+        "profiles": [],
+        "origin": "Strasbourg",
+        "trip_type": "round_trip",
+        "departure_before": "2027-10-20",
+        "return_after": "2027-10-24",
+        "return_before": "2027-10-24"
+      },
+      "latency_ms": 18502.17133294791
+    },
+    {
+      "id": "val-0011",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Marseille",
+        "travellers": 5,
+        "budget_per_person": "540",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Béjaïa",
+        "trip_type": "one_way",
+        "departure_before": "2027-10-13",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Marseille",
+        "travellers": 5,
+        "budget_per_person": "540",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Béjaïa",
+        "trip_type": "one_way",
+        "departure_before": "2027-10-13",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 15251.360374968499
+    },
+    {
+      "id": "val-0012",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "Amsterdam",
+        "travellers": 20,
+        "budget_per_person": "600",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-03-13",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Hambourg",
+        "trip_type": "round_trip",
+        "departure_before": "2028-03-13",
+        "return_after": "2028-03-16",
+        "return_before": "2028-03-16"
+      },
+      "actual": {
+        "destination": "Amsterdam",
+        "travellers": 20,
+        "budget_per_person": "600",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-03-13",
+        "arrival_before": null,
+        "direct_flight": "any",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Hambourg",
+        "trip_type": "round_trip",
+        "departure_before": "2028-03-13",
+        "return_after": "2028-03-16",
+        "return_before": "2028-03-16"
+      },
+      "latency_ms": 17243.777249997947
+    },
+    {
+      "id": "val-0013",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Nice",
+        "travellers": 10,
+        "budget_per_person": "500",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Cracovie",
+        "trip_type": "round_trip",
+        "departure_before": "2027-10-30",
+        "return_after": "2027-11-04",
+        "return_before": "2027-11-04"
+      },
+      "actual": {
+        "destination": "Nice",
+        "travellers": 10,
+        "budget_per_person": "500",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": null,
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Cracovie",
+        "trip_type": "round_trip",
+        "departure_before": "2027-10-30",
+        "return_after": "2027-11-04",
+        "return_before": "2027-11-04"
+      },
+      "latency_ms": 15697.656500036828
+    },
+    {
+      "id": "val-0014",
+      "expected_status": "ready",
+      "actual_status": "ready",
+      "expected": {
+        "destination": "Toulouse",
+        "travellers": 6,
+        "budget_per_person": "1500",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-02-21",
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Ghardaïa",
+        "trip_type": "round_trip",
+        "departure_before": "2028-02-21",
+        "return_after": "2028-02-29",
+        "return_before": "2028-02-29"
+      },
+      "actual": {
+        "destination": "Toulouse",
+        "travellers": 6,
+        "budget_per_person": "1500",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-02-21",
+        "arrival_before": null,
+        "direct_flight": "required",
+        "excluded_suppliers": [],
+        "profiles": [],
+        "origin": "Ghardaïa",
+        "trip_type": "round_trip",
+        "departure_before": "2028-02-21",
+        "return_after": "2028-02-29",
+        "return_before": "2028-02-29"
+      },
+      "latency_ms": 17496.16779095959
+    },
+    {
+      "id": "val-0015",
+      "expected_status": "needs_clarification",
+      "actual_status": "needs_clarification",
+      "expected": {
+        "destination": "Prague",
+        "travellers": 2,
+        "budget_per_person": "600",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-06-02",
+        "arrival_before": "2028-06-02",
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "Veltrane",
+          "CloudWing",
+          "Brisolis"
+        ],
+        "profiles": [],
+        "origin": "Alger",
+        "trip_type": null,
+        "departure_before": "2028-06-02",
+        "return_after": null,
+        "return_before": null
+      },
+      "actual": {
+        "destination": "Prague",
+        "travellers": 2,
+        "budget_per_person": "600",
+        "indicative_budget_per_person": null,
+        "currency": "EUR",
+        "departure_after": "2028-06-02",
+        "arrival_before": "2028-06-02",
+        "direct_flight": "any",
+        "excluded_suppliers": [
+          "Veltrane",
+          "CloudWing",
+          "Brisolis"
+        ],
+        "profiles": [],
+        "origin": "Alger",
+        "trip_type": null,
+        "departure_before": "2028-06-02",
+        "return_after": null,
+        "return_before": null
+      },
+      "latency_ms": 17351.646208029706
+    }
+  ],
+  "run": {
+    "run_id": "a960c2b3-6fa5-4407-9696-5a5924fb9a6d",
+    "recorded_at_utc": "2026-12-08T19:52:35.494681+00:00",
+    "task": "request_extraction",
+    "code": {
+      "commit": "e28321315d00d52ef0313c4fb7b6e2b4f753c0cf",
+      "working_tree_dirty": true
+    },
+    "dataset": {
+      "path": "/Users/mac/Desktop/technique-ia-tp/finetuning/results/blocks_tuned_validation_v0.2.1_seed0/chunks/block-00.jsonl",
+      "version": "unversioned",
+      "sha256": "01a98e3ef180a60518f9fb9b1c30a92a831a98d3e713ef6e0168ba49ac25c410",
+      "manifest": {
+        "version": "unversioned",
+        "manifest_path": null
+      }
+    },
+    "configuration": {
+      "provider": "ollama",
+      "model": "qwen2.5-7b-coalition-s0",
+      "model_digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
+      "prompt_version": "travel-request-extraction-v3",
+      "schema_transport": "all-keys-required-v1",
+      "inference_parameters": {
+        "temperature": 0.0,
+        "stream": false,
+        "seed": 0
+      },
+      "timeout_seconds": 300.0
+    },
+    "status": "completed"
+  }
+}

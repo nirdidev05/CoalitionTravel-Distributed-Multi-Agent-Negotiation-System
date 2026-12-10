@@ -1,5 +1,10 @@
 # Rapport final de livraison : CoalitionTravel
 
+> **Mise à jour du 2026-12-10.** Le modèle par défaut est désormais le modèle affiné `qwen2.5-7b-coalition-s0` (et non
+> `qwen2.5:7b`, mesuré dans ce rapport) ; une API FastAPI et une interface Streamlit ont été ajoutées. Ce rapport décrit
+> l'état de la livraison de novembre : voir [FINAL_MISSION_REPORT.md](FINAL_MISSION_REPORT.md) et
+> [ARCHITECTURE_APPLICATION.md](ARCHITECTURE_APPLICATION.md).
+
 **Date :** 2026-11-20.
 **Commit évalué :** `5d547ec18a10965f52f1572296cfdd7dd95fa79f`, plus les modifications
 de la mission finale, **laissées dans l'arbre de travail.** Aucun commit, aucun push,
@@ -7,6 +12,10 @@ aucune opération Git d'écriture n'a été faite pendant la mission.
 
 **Statut final : COMPLET AVEC LIMITES.** Les limites sont au §14, les critères non
 atteints au §16.
+
+**Mise à jour du 2026-12-04 (§21).** La boucle de clarification a été corrigée. La phrase
+en langage naturel aboutit désormais à une proposition avec `qwen2.5:7b`, devenu le
+modèle par défaut. Les mesures du 2026-11-20 ne sont pas réécrites.
 
 ---
 
@@ -245,9 +254,12 @@ Le YAML est valide et l'étape des données a été exécutée localement.
 
 1. **Données fictives** et propositions simulées. Les agents sont **locaux et
    synchrones** : pas de SPADE/XMPP, ni d'API, ni d'interface.
-2. **L'extraction par LLM local ne fait pas aboutir seule la phrase de référence.**
-   `qwen2.5:7b` place les voyageurs dans un profil inventé. La demande s'arrête alors
-   en clarification, ce qui est sûr mais bloquant. Voir la décision ouverte du §16.
+2. **L'extraction par LLM local reste imparfaite.** `qwen2.5:7b` place les voyageurs
+   dans un profil inventé et invente une date de départ. *Mise à jour du 2026-12-04 :*
+   ces erreurs ne bloquent plus la demande. Le nombre exprimé dans le texte est lu de
+   façon déterministe, les faits sans appui dans le texte sont retirés puis demandés,
+   et la clarification conserve son état (§21). La qualité brute de l'extraction,
+   mesurée au §8, est inchangée.
 3. **Le RAG est documentaire et non branché,** et vulnérable à l'injection sémantique.
 4. **Python 3.10 :** 3 échecs du golden master (ordre d'affichage des ensembles,
    `siphash24`), et une roue SciPy défaillante sur macOS 27.
@@ -277,7 +289,9 @@ Le YAML est valide et l'étape des données a été exécutée localement.
 | C. Extraction LLM mesurée | **Atteint ;** qualité insuffisante pour un usage autonome |
 | Tous les autres critères A à E | atteints : voir les §3 et §7 |
 
-**Décision ouverte, à trancher par la personne responsable.** La mesure montre que les
+**Décision ouverte, à trancher par la personne responsable** *(dépassée le 2026-12-04 :
+la règle « somme des profils » n'a pas été adoptée ; le nombre est lu dans le texte de
+la personne, voir §21).* La mesure montre que les
 modèles placent le nombre de voyageurs dans un profil unique et laissent `travellers`
 vide. Une règle déterministe pourrait compléter `travellers` par la somme des effectifs
 des profils quand il est absent. Elle ne crée aucun fait : elle additionne des effectifs
@@ -330,3 +344,94 @@ Les SHA-256 des rapports finaux sont donnés à la livraison, avec l'état de
 **COMPLET AVEC LIMITES.** Le système est fonctionnel, reproductible et documenté. Les
 limites sont mesurées et déclarées. Deux critères ne sont pas pleinement atteints :
 Python 3.10, et l'exécution de la CI sur GitHub. Une décision reste ouverte au §16.
+
+## 21. Mise à jour du 2026-12-04 : correction de la boucle de clarification
+
+**Constat.** Avec la commande réelle, une phrase en langage naturel n'aboutissait pas.
+Un audit en lecture seule, avec capture des sorties brutes d'Ollama, a démontré quatre
+causes :
+
+1. chaque tour **ré-extrayait tout le texte** sans garder le brouillon précédent ;
+2. le modèle laissait `travellers` vide et plaçait le nombre dans un profil inventé ; la
+   question revenait donc à chaque tour ;
+3. le modèle **inventait** `departure_after` = date du jour, et un type de trajet ;
+4. une sortie hors schéma pendant un tour (profils 8 contre `travellers` 9)
+   **arrêtait la commande** (code 1) et perdait l'état acquis.
+
+**Correction** (`application/clarification.py`, `plan_trip.py`) :
+
+| Règle | Effet |
+|---|---|
+| Ancrage dans le texte | une date est retirée si le texte n'en mentionne aucune ; un type de trajet est retiré si le texte ne l'indique pas. Rien n'est inventé : le champ est demandé |
+| Nombre de voyageurs exprimé | « deux personnes », « nous sommes 3 » : lu de façon déterministe. Un profil unique suit ce nombre ; plusieurs profils contradictoires laissent le champ à demander |
+| Réponses fermées | nombre, dates en français ou ISO, budget, type de trajet : lus sans LLM. Le modèle n'est rappelé que si la réponse n'a rien donné |
+| Fusion | un tour remplit un champ vide, jamais un champ déjà renseigné |
+| Sortie hors schéma pendant un tour | traitée comme un tour sans progrès ; l'état est conservé |
+| Modèle par défaut | `qwen2.5:7b` ; `OLLAMA_MODEL` reste prioritaire |
+
+Le nombre de tours reste limité à 3 (I3-A12 inchangé).
+
+**Vérifications [E], 2026-12-04 :**
+
+| Commande | Résultat |
+|---|---|
+| `PYTHONHASHSEED=0 python -m pytest -q -p no:cacheprovider` | **1011 passed, 5 skipped** (les 5 tests Python 3.10, interpréteur absent de la machine) |
+| `ruff check` et `ruff format --check` sur le périmètre habituel | propres |
+| « Nous sommes deux personnes et souhaitons partir de Lyon pour Alger avec un budget de 500 € par personne. », réponses « aller-retour » puis « départ le 15 février 2027, retour le 25 février 2027 », `qwen2.5:7b` en direct | code 0 ; un seul appel au modèle ; nombre de voyageurs jamais redemandé ; `served_in_coalition`, économie de 46,17 € |
+
+**Tests ajoutés :** `tests/test_clarification_stateful.py` (20 tests, construits sur les
+sorties brutes de l'audit). Trois tests de `tests/test_i4_route_cli.py` utilisaient le
+texte « voyage » avec un brouillon daté ; ils reçoivent un texte qui énonce ces dates
+(`ROUTE_TEXT`). Un test de `tests/test_plan_trip_cli.py` attendait le code 64 sans
+`OLLAMA_MODEL` ; il vérifie désormais l'appel au modèle par défaut.
+
+**Limites restantes :**
+
+- la lecture déterministe couvre des formulations courantes, pas toutes ; une réponse
+  non reconnue passe par le modèle ;
+- une réponse qui ne remplit qu'une partie des champs fait poser le reste au tour
+  suivant ;
+- les métriques d'extraction du §8 n'ont pas été re-mesurées après ce changement. Une
+  nouvelle mesure doit se faire sur un jeu **nouveau**.
+
+## 22. Mise à jour du 2026-12-04 : budget indicatif (contrat v3)
+
+**Constat.** « Environ 500 € » n'est pas un plafond. Le placer dans `budget_per_person`
+(comme le fait le modèle de base) en fait une limite ferme que la personne n'a pas donnée ;
+le convertir en 550 dans les étiquettes d'entraînement enfouirait une règle métier dans les
+poids du modèle, sans moyen de la changer sans réentraîner.
+
+**Décision de l'utilisateur.** Un champ distinct pour le montant indicatif, et une marge de
+50 € **calculée par le code** (500 donne un plafond de 550, inclusif).
+
+**Changement de contrat** (extension compatible, sur le modèle des champs de route de I4) :
+
+| Élément | Effet |
+|---|---|
+| `TravelRequestDraft.indicative_budget_per_person` | champ optionnel, placé après `budget_per_person` ; le modèle y écrit le montant approximatif et laisse le plafond vide |
+| `draft_document` | le champ est **absent tant qu'il est vide** : tous les documents existants gardent leurs octets |
+| Prompt | `travel-request-extraction-v3` (une phrase ajoutée) |
+| `with_indicative_cap` (`request_understanding.py`) | règle de l'application : un indicatif sans plafond devient le plafond, montant + `INDICATIVE_BUDGET_MARGIN` (50). Un plafond énoncé l'emporte toujours ; idempotente ; un brouillon sans indicatif est rendu tel quel |
+| Appelants | `plan_trip.py` (après l'ancrage, pour qu'un plafond ne survive jamais à un montant que le texte ne contient pas), `build_travel_unit`, `build_trip_proposal`, `understand_request` (option `finalise`), `evaluate_requests.py` (statuts) |
+| Ancrage | un montant indicatif absent du texte est retiré (`clarification.py`) |
+| Résumé | `budget par personne : 550,00 € (plafond calculé : environ 500,00 € + marge de 50,00 €)` |
+
+La marge est **une constante du code** : la changer (ou la rendre proportionnelle) ne demande
+aucun réentraînement. Aucune question n'est posée à la personne ; le calcul est visible dans
+le résumé, dans la sortie JSON (`request.draft` porte les deux champs) et ne s'applique jamais
+à un plafond énoncé.
+
+**Vérifications [E], 2026-12-04 :**
+
+| Commande | Résultat |
+|---|---|
+| `python -m pytest -q -p no:cacheprovider` | **1032 passed, 5 skipped** (1011 existants + 21 nouveaux dans `tests/test_indicative_budget.py` ; 2 tests de version « v2 » passent à « v3 ») |
+| `ruff check` / `ruff format --check` sur les fichiers touchés | propres |
+| CLI réelle, extraction rejouée `indicative = 500`, aucune question | code 0 ; plafond 550 ; coalition formée |
+
+**Limites.** Pas de champ indicatif par profil ; une règle de doute (« disons 500 », « plutôt
+500 ») et les demandes qui donnent à la fois un plafond et un indicatif ne sont pas couvertes
+par les exemples d'entraînement ; la marge fixe est grande pour les petits budgets (90 donne
+140) et petite pour les grands (2 000 donne 2 050). Les mesures du modèle de base faites avant
+cette mise à jour portent sur le prompt v2 et sont à refaire.
+

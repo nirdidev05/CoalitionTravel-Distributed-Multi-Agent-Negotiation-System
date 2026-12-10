@@ -15,6 +15,7 @@ from coalition_travel.application.request_understanding import (
     StructuredRequestExtractor,
     understand_request,
 )
+from coalition_travel.application.stage_trace import StageObserver
 from coalition_travel.application.trip_planning import (
     DemandPoolSnapshot,
     NegotiationMarket,
@@ -115,6 +116,7 @@ def plan_travel_request(
     extraction: ExtractionProvenance,
     request_id: str = "user",
     limits: FormationLimits = DEFAULT_LIMITS,
+    observer: StageObserver | None = None,
 ) -> TravelPlanningResult:
     """Plan one request already validated by the person, then build its proposal.
 
@@ -123,7 +125,7 @@ def plan_travel_request(
     the statuses are those of ``TripPlan`` (scope review §6.1).
     """
     planning = PlanningInput((PlanningRequest(request_id, request),), pool, reference_date, limits)
-    plan = plan_lot(planning, market)
+    plan = plan_lot(planning, market, observer=observer)
     if plan.status == "request_rejected":
         return TravelPlanningResult(plan, None)
     proposal = build_trip_proposal(

@@ -62,6 +62,9 @@ LYON_ALGER = {
     "return_before": "2027-02-25",
 }
 
+# A text that states the dates and the trip type of LYON_ALGER (grounding, 2026-12-04).
+ROUTE_TEXT = "Aller-retour du 15 au 25 février 2027"
+
 
 def environment():
     env = {k: v for k, v in os.environ.items() if not k.startswith("OLLAMA_")}
@@ -222,7 +225,7 @@ def test_an_unknown_place_by_draft_json_is_exit_2(tmp_path):
 
 def test_an_unknown_place_is_clarified_then_resolved(tmp_path):
     replay = write(tmp_path, "r.json", [LYON_ALGER | {"destination": "Oran"}, LYON_ALGER])
-    result = cli(tmp_path, "--extractor-replay", replay, *DATE, stdin="voyage\nAlger\no\n")
+    result = cli(tmp_path, "--extractor-replay", replay, *DATE, stdin=f"{ROUTE_TEXT}\nAlger\no\n")
     assert result.returncode == 0, result.stderr
     stderr = result.stderr.decode("utf-8")
     assert "Précision 1/3 : Lieu non reconnu pour la destination." in stderr
@@ -231,7 +234,7 @@ def test_an_unknown_place_is_clarified_then_resolved(tmp_path):
 
 def test_end_of_input_on_an_unknown_place_is_exit_2(tmp_path):
     replay = write(tmp_path, "r.json", [LYON_ALGER | {"origin": "Paris"}])
-    result = cli(tmp_path, "--extractor-replay", replay, *DATE, "--json", stdin="voyage\n")
+    result = cli(tmp_path, "--extractor-replay", replay, *DATE, "--json", stdin=f"{ROUTE_TEXT}\n")
     assert result.returncode == 2
     assert status(result)["fields"] == ["origin"]
 
@@ -242,7 +245,7 @@ def test_end_of_input_on_an_unknown_place_is_exit_2(tmp_path):
 def test_route_fields_are_asked_one_round_at_a_time(tmp_path):
     missing = {key: value for key, value in LYON_ALGER.items() if key != "travellers"}
     replay = write(tmp_path, "r.json", [missing, LYON_ALGER])
-    result = cli(tmp_path, "--extractor-replay", replay, *DATE, stdin="voyage\ndeux\no\n")
+    result = cli(tmp_path, "--extractor-replay", replay, *DATE, stdin=f"{ROUTE_TEXT}\ndeux\no\n")
     assert result.returncode == 0
     assert "Précision 1/3 : Combien de personnes voyagent ?" in result.stderr.decode("utf-8")
 
@@ -409,7 +412,7 @@ def test_the_v3_dataset_is_valid_offline_and_labels_match_the_validation():
     assert manifest["records"] == 8
 
 
-def test_the_prompt_is_versioned_v2():
+def test_the_prompt_is_versioned_v3():
     from coalition_travel.infrastructure.llm.ollama import EXTRACTION_PROMPT_VERSION
 
-    assert EXTRACTION_PROMPT_VERSION == "travel-request-extraction-v2"
+    assert EXTRACTION_PROMPT_VERSION == "travel-request-extraction-v3"

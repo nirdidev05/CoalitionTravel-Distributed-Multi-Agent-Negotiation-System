@@ -1,0 +1,4 @@
+[2026-12-08 20:37:30] qwen2.5:7b: 1 block(s) to run out of 10
+[2026-12-08 20:39:35] qwen2.5:7b: 1 block(s) to run out of 10
+[2026-12-08 20:39:35] block 2/10 (val-0016..val-0030), secteur
+[2026-12-08 20:47:55]   done in 8.3 min, 1 failed call(s)

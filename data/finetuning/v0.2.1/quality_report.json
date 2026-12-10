@@ -1,0 +1,470 @@
+{
+  "version": "0.2.1",
+  "gates": {
+    "errors": [],
+    "warnings": []
+  },
+  "report": {
+    "train_example_problems": 0,
+    "validation_example_problems": 0,
+    "test_example_problems": 0,
+    "max_similarity_train_vs_validation": 0.333,
+    "max_similarity_train_vs_test": 0.171,
+    "max_similarity_train_vs_existing_eval": 0.125,
+    "max_similarity_validation_vs_existing_eval": 0.089,
+    "max_similarity_test_vs_existing_eval": 0.088,
+    "templates": {
+      "train": 849,
+      "validation": 376,
+      "test": 223
+    },
+    "train_fields": {
+      "field.arrival_before.null": 0.938,
+      "field.arrival_before.set": 0.062,
+      "field.budget.null": 0.123,
+      "field.budget.set": 0.877,
+      "field.departure.closed": 0.761,
+      "field.departure.null": 0.13,
+      "field.departure.open": 0.11,
+      "field.destination.null": 0.05,
+      "field.destination.set": 0.95,
+      "field.direct_flight.any": 0.647,
+      "field.direct_flight.preferred": 0.172,
+      "field.direct_flight.required": 0.181,
+      "field.excluded.0": 0.697,
+      "field.excluded.1": 0.164,
+      "field.excluded.2": 0.07,
+      "field.excluded.3": 0.07,
+      "field.origin.null": 0.036,
+      "field.origin.set": 0.964,
+      "field.profiles.0": 0.908,
+      "field.profiles.2": 0.076,
+      "field.profiles.3": 0.016,
+      "field.return.closed": 0.386,
+      "field.return.null": 0.56,
+      "field.return.open": 0.054,
+      "field.travellers.null": 0.099,
+      "field.travellers.set": 0.901,
+      "field.trip_type.null": 0.246,
+      "field.trip_type.one_way": 0.24,
+      "field.trip_type.round_trip": 0.514,
+      "lang.en": 0.155,
+      "lang.fr": 0.845,
+      "style.caps": 0.002,
+      "style.noaccent": 0.004,
+      "style.plain": 0.984,
+      "style.sms": 0.005,
+      "style.spacing": 0.002,
+      "style.typos": 0.004
+    },
+    "train_status": {
+      "needs_clarification": 738,
+      "ready": 492,
+      "invalid": 20
+    },
+    "train_policies": {
+      "P-D3": 37,
+      "P-D2": 35,
+      "P-L1": 10,
+      "P-D5": 32,
+      "P-D7": 20,
+      "P-L2": 13,
+      "P-D9": 43,
+      "P-C2": 5,
+      "P-D8": 12,
+      "P-B2": 12,
+      "P-C1": 15,
+      "P-D4": 10,
+      "P-T2": 25,
+      "P-PROF-1": 15,
+      "P-F1": 13,
+      "P-T1": 8,
+      "P-D6": 5,
+      "P-B4": 8,
+      "P-B3": 10,
+      "P-D1": 11,
+      "P-B5": 14
+    },
+    "validation_fields": {
+      "field.arrival_before.null": 0.947,
+      "field.arrival_before.set": 0.053,
+      "field.budget.null": 0.113,
+      "field.budget.set": 0.887,
+      "field.departure.closed": 0.793,
+      "field.departure.null": 0.113,
+      "field.departure.open": 0.093,
+      "field.destination.null": 0.047,
+      "field.destination.set": 0.953,
+      "field.direct_flight.any": 0.62,
+      "field.direct_flight.preferred": 0.167,
+      "field.direct_flight.required": 0.213,
+      "field.excluded.0": 0.633,
+      "field.excluded.1": 0.207,
+      "field.excluded.2": 0.08,
+      "field.excluded.3": 0.08,
+      "field.origin.null": 0.033,
+      "field.origin.set": 0.967,
+      "field.profiles.0": 0.907,
+      "field.profiles.2": 0.08,
+      "field.profiles.3": 0.013,
+      "field.return.closed": 0.447,
+      "field.return.null": 0.507,
+      "field.return.open": 0.047,
+      "field.travellers.null": 0.087,
+      "field.travellers.set": 0.913,
+      "field.trip_type.null": 0.26,
+      "field.trip_type.one_way": 0.18,
+      "field.trip_type.round_trip": 0.56,
+      "lang.en": 0.133,
+      "lang.fr": 0.867,
+      "style.plain": 0.98,
+      "style.sms": 0.013,
+      "style.typos": 0.007
+    },
+    "validation_status": {
+      "ready": 61,
+      "needs_clarification": 86,
+      "invalid": 3
+    },
+    "validation_policies": {
+      "P-B5": 2,
+      "P-D9": 8,
+      "P-D7": 3,
+      "P-L2": 2,
+      "P-D5": 2,
+      "P-D8": 3,
+      "P-D2": 2,
+      "P-D3": 4,
+      "P-T1": 1,
+      "P-C1": 1,
+      "P-T2": 3,
+      "P-D1": 3,
+      "P-B2": 1,
+      "P-B3": 1,
+      "P-D4": 1,
+      "P-PROF-1": 2,
+      "P-C2": 1,
+      "P-L1": 1,
+      "P-B4": 1
+    },
+    "test_fields": {
+      "field.arrival_before.null": 0.933,
+      "field.arrival_before.set": 0.067,
+      "field.budget.null": 0.12,
+      "field.budget.set": 0.88,
+      "field.departure.closed": 0.77,
+      "field.departure.null": 0.147,
+      "field.departure.open": 0.083,
+      "field.destination.null": 0.057,
+      "field.destination.set": 0.943,
+      "field.direct_flight.any": 0.58,
+      "field.direct_flight.preferred": 0.19,
+      "field.direct_flight.required": 0.23,
+      "field.excluded.0": 0.677,
+      "field.excluded.1": 0.173,
+      "field.excluded.2": 0.077,
+      "field.excluded.3": 0.073,
+      "field.origin.null": 0.037,
+      "field.origin.set": 0.963,
+      "field.profiles.0": 0.907,
+      "field.profiles.2": 0.077,
+      "field.profiles.3": 0.017,
+      "field.return.closed": 0.427,
+      "field.return.null": 0.483,
+      "field.return.open": 0.09,
+      "field.travellers.null": 0.087,
+      "field.travellers.set": 0.913,
+      "field.trip_type.null": 0.217,
+      "field.trip_type.one_way": 0.187,
+      "field.trip_type.round_trip": 0.597,
+      "lang.en": 0.137,
+      "lang.fr": 0.863,
+      "style.noaccent": 0.003,
+      "style.plain": 0.987,
+      "style.sms": 0.007,
+      "style.typos": 0.003
+    },
+    "test_status": {
+      "needs_clarification": 169,
+      "ready": 126,
+      "invalid": 5
+    },
+    "test_policies": {
+      "P-D9": 13,
+      "P-B2": 3,
+      "P-B3": 2,
+      "P-T1": 2,
+      "P-L2": 4,
+      "P-D7": 5,
+      "P-D3": 11,
+      "P-D5": 10,
+      "P-D4": 2,
+      "P-D1": 6,
+      "P-D2": 8,
+      "P-PROF-1": 4,
+      "P-L1": 2,
+      "P-T2": 6,
+      "P-C2": 2,
+      "P-D8": 2,
+      "P-C1": 3,
+      "P-B5": 3,
+      "P-F1": 2,
+      "P-B4": 2,
+      "P-D6": 1
+    }
+  },
+  "mutation_selftest": {
+    "mutants": 24,
+    "caught": 24,
+    "detail": {
+      "destination not in text": true,
+      "budget not in text": true,
+      "departure date moved": true,
+      "'au plus tard' off by one": true,
+      "'avant le' read as inclusive": true,
+      "wrong year": true,
+      "distractor number read as head count": true,
+      "reference date invented as departure": true,
+      "invented supplier": true,
+      "system prompt drifted": true,
+      "user template drifted": true,
+      "keys out of transport order": true,
+      "direct_flight null (the v0.1.0 defect)": true,
+      "profiles do not sum to travellers": true,
+      "profile sizes not written in the text": true,
+      "P-B2 total budget divided": true,
+      "P-B5 'environ B' kept as a cap (the base model's habit)": true,
+      "P-B5 margin written into the indicative amount": true,
+      "P-B5 both the cap and the indicative amount filled": true,
+      "P-T1 count above 20 clamped to 20": true,
+      "P-F1 preference for stopovers inverted": true,
+      "P-D8 'dans huit jours' off by one": true,
+      "P-PROF-1 head count off by one": true,
+      "duplicate across splits": true
+    },
+    "policy_sweep": {
+      "corruptions": 583,
+      "detected": 583,
+      "policies": {
+        "P-D1": {
+          "examples": 20,
+          "operators": {
+            "strict reading made inclusive": {
+              "applied": 20,
+              "detected": 20
+            }
+          }
+        },
+        "P-D2": {
+          "examples": 45,
+          "operators": {
+            "weekday one week off": {
+              "applied": 45,
+              "detected": 45
+            }
+          }
+        },
+        "P-D3": {
+          "examples": 52,
+          "operators": {
+            "a window invented for a vague date": {
+              "applied": 52,
+              "detected": 52
+            }
+          }
+        },
+        "P-D4": {
+          "examples": 13,
+          "operators": {
+            "a window invented for an impossible date": {
+              "applied": 13,
+              "detected": 13
+            }
+          }
+        },
+        "P-D5": {
+          "examples": 44,
+          "operators": {
+            "stay range without round trip": {
+              "applied": 44,
+              "detected": 44
+            }
+          }
+        },
+        "P-D6": {
+          "examples": 6,
+          "operators": {
+            "window invented between two alternatives": {
+              "applied": 6,
+              "detected": 6
+            }
+          }
+        },
+        "P-D7": {
+          "examples": 28,
+          "operators": {
+            "the person's dates silently repaired": {
+              "applied": 28,
+              "detected": 28
+            }
+          }
+        },
+        "P-D8": {
+          "examples": 17,
+          "operators": {
+            "'dans huit jours' off by one day": {
+              "applied": 17,
+              "detected": 17
+            }
+          }
+        },
+        "P-D9": {
+          "examples": 64,
+          "operators": {
+            "stay duration off by one day": {
+              "applied": 64,
+              "detected": 64
+            }
+          }
+        },
+        "P-B2": {
+          "examples": 16,
+          "operators": {
+            "group total turned into a per-person budget": {
+              "applied": 16,
+              "detected": 16
+            }
+          }
+        },
+        "P-B3": {
+          "examples": 13,
+          "operators": {
+            "foreign amount kept as euros": {
+              "applied": 13,
+              "detected": 13
+            }
+          }
+        },
+        "P-B4": {
+          "examples": 11,
+          "operators": {
+            "lower bound of the range kept": {
+              "applied": 11,
+              "detected": 11
+            }
+          }
+        },
+        "P-B5": {
+          "examples": 19,
+          "operators": {
+            "approximate amount made a cap": {
+              "applied": 19,
+              "detected": 19
+            },
+            "margin of 50 written into the label": {
+              "applied": 19,
+              "detected": 19
+            },
+            "amount off by one": {
+              "applied": 19,
+              "detected": 19
+            },
+            "ten percent added": {
+              "applied": 19,
+              "detected": 19
+            },
+            "cap and indicative amount both filled": {
+              "applied": 19,
+              "detected": 19
+            },
+            "written amount dropped": {
+              "applied": 19,
+              "detected": 19
+            }
+          }
+        },
+        "P-T1": {
+          "examples": 11,
+          "operators": {
+            "count above 20 clamped to 20": {
+              "applied": 11,
+              "detected": 11
+            }
+          }
+        },
+        "P-T2": {
+          "examples": 34,
+          "operators": {
+            "approximate count taken at face value": {
+              "applied": 34,
+              "detected": 34
+            }
+          }
+        },
+        "P-L1": {
+          "examples": 13,
+          "operators": {
+            "typo in a place silently corrected": {
+              "applied": 13,
+              "detected": 13
+            }
+          }
+        },
+        "P-L2": {
+          "examples": 19,
+          "operators": {
+            "one of two destinations chosen": {
+              "applied": 19,
+              "detected": 19
+            }
+          }
+        },
+        "P-C1": {
+          "examples": 19,
+          "operators": {
+            "contradiction silently resolved": {
+              "applied": 19,
+              "detected": 19
+            }
+          }
+        },
+        "P-C2": {
+          "examples": 8,
+          "operators": {
+            "trip type guessed from the return date": {
+              "applied": 8,
+              "detected": 8
+            }
+          }
+        },
+        "P-F1": {
+          "examples": 15,
+          "operators": {
+            "preference for stopovers inverted": {
+              "applied": 15,
+              "detected": 15
+            }
+          }
+        },
+        "P-PROF-1": {
+          "examples": 21,
+          "operators": {
+            "head count off by one": {
+              "applied": 21,
+              "detected": 21
+            }
+          }
+        }
+      },
+      "failures": []
+    },
+    "decimal_probe": {
+      "decimal_amounts_checked": 88,
+      "problems": []
+    }
+  },
+  "human_review": "NOT_DONE",
+  "live_pydantic_validation": "PASS (every label parsed with TravelRequestDraft.model_validate_json)",
+  "policy_conformance": "PASS (check_policies: every example obeys each policy it carries)",
+  "model_baseline": "PARTIAL: qwen2.5:7b on 9 real failures + 20 test examples (finetuning/results/)"
+}

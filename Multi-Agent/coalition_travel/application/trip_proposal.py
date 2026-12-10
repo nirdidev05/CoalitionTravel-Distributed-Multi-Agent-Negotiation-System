@@ -33,6 +33,7 @@ from coalition_travel.application.coalition_formation import (
     FormedBlock,
 )
 from coalition_travel.application.request_contracts import TravelRequestDraft, draft_document
+from coalition_travel.application.request_understanding import with_indicative_cap
 from coalition_travel.application.savings_allocation import (
     ALLOCATION_VERSION,
     BlockAllocation,
@@ -560,6 +561,7 @@ def build_trip_proposal(
         raise TypeError("plan must be a TripPlan")
     if not isinstance(draft, TravelRequestDraft):
         raise TypeError("draft must be a TravelRequestDraft")
+    draft = with_indicative_cap(draft)  # the request document shows the cap that was negotiated
     if type(extraction) is not ExtractionProvenance:
         raise TypeError("extraction must be an ExtractionProvenance")
     if plan.status != "planned" or plan.stages is None or plan.allocation is None:

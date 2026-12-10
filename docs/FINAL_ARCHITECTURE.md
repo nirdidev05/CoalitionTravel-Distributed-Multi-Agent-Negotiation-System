@@ -1,5 +1,8 @@
 # Architecture finale de CoalitionTravel
 
+> **Mise à jour du 2026-12-10.** La couche applicative (API, interface, historique, session de clarification, rapports) est
+> décrite dans [ARCHITECTURE_APPLICATION.md](ARCHITECTURE_APPLICATION.md) ; le cœur décrit ici n'a pas changé de règle.
+
 Ce document décrit l'architecture **telle qu'elle est dans le code** au commit audité,
 puis l'architecture cible, qui n'est pas réalisée. Les noms de fichiers sont relatifs à
 `Multi-Agent/coalition_travel/`.
@@ -118,9 +121,9 @@ sequenceDiagram
 
 | # | Étape | Entrée | Sortie | Erreurs | Invariants | Données | Responsable |
 |---|---|---|---|---|---|---|---|
-| 1 | Extraction | texte, date | `TravelRequestDraft` | `LLMProviderError` et `StructuredOutputError` : techniques, code 1 | le LLM n'extrait que des faits ; schéma JSON imposé ; champs inattendus refusés | prompt versionné `travel-request-extraction-v2` | `infrastructure/llm/ollama.py`, `replay.py` |
+| 1 | Extraction | texte, date | `TravelRequestDraft` | `LLMProviderError` et `StructuredOutputError` : techniques, code 1 | le LLM n'extrait que des faits ; schéma JSON imposé ; champs inattendus refusés | prompt versionné `travel-request-extraction-v3` (champ `indicative_budget_per_person`, règle `with_indicative_cap`) | `infrastructure/llm/ollama.py`, `replay.py` |
 | 2 | Validation | brouillon | `ready`, `needs_clarification` ou `invalid` | messages fermés ; code 2 ou 3 | règles déterministes | — | `application/request_understanding.py` |
-| 3 | Clarification | champs manquants | brouillon complété | fin d'entrée : code 2 ; Ctrl-C : code 130 | au plus 3 tours | — | `plan_trip.py` |
+| 3 | Clarification | champs manquants | brouillon complété | fin d'entrée : code 2 ; Ctrl-C : code 130 ; sortie LLM hors schéma pendant un tour : tour sans progrès | au plus 3 tours ; état conservé ; un champ renseigné n'est jamais écrasé ; réponses fermées lues sans LLM ; faits sans appui dans le texte retirés (2026-12-04) | — | `plan_trip.py`, `application/clarification.py` |
 | 4 | Lieux | noms saisis | clés canoniques | `unknown_place` : code 2 | alias sans collision | `places_v1.json` | `domain/places.py` |
 | 5 | Sélection v1/v2 | brouillon | chemins du catalogue et du carnet | — | v2 si et seulement si un champ de trajet est présent (D-I4-1) | manifestes | `plan_trip.py` |
 | 6 | Chargement | fichiers | `OfferCatalog`, `DemandPoolSnapshot` | `CatalogValidationError`, `DemandPoolError` : code 1 | SHA-256 égal au manifeste ; C1 à C6 | catalogues, carnets | `infrastructure/catalog`, `demand` |

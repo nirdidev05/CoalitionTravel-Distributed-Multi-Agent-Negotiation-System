@@ -56,6 +56,7 @@ from coalition_travel.application.reference_costs import (
     ReferenceCostsResult,
     compute_reference_costs,
 )
+from coalition_travel.application.stage_trace import StageObserver, stage
 from coalition_travel.domain.coalition_game import (
     INFEASIBLE_PENALTY,
     Coalition,
@@ -247,8 +248,13 @@ def form_coalitions(
     limits: FormationLimits = DEFAULT_LIMITS,
     method: SolverMethod = "idp",
     cross_checks: tuple[SolverMethod, ...] = ("dp", "brute_force"),
+    observer: StageObserver | None = None,
 ) -> FormationResult:
-    """Optimal coalition structure of a lot whose references are already computed."""
+    """Optimal coalition structure of a lot whose references are already computed.
+
+    ``observer`` (optional) is told how long candidates, negotiations and the solver took per
+    component; it never changes the result.
+    """
     if not isinstance(lot, LotAdmissibilityResult):
         raise TypeError("lot must be a LotAdmissibilityResult")
     if not isinstance(references, ReferenceCostsResult):
@@ -284,7 +290,13 @@ def form_coalitions(
     for component in references.effective_components:
         unit_ids = tuple(unit.unit_id for unit in component.units)
         try:
-            candidates = enumerate_candidates(relation, component, limits)
+            with stage(observer, "candidates") as facts:
+                candidates = enumerate_candidates(relation, component, limits)
+                facts.update(
+                    component_id=component.component_id,
+                    units=len(unit_ids),
+                    candidates=len(candidates),
+                )
         except ComponentTooLarge:
             components.append(
                 ComponentFormation(
@@ -294,16 +306,34 @@ def form_coalitions(
             unresolved.extend(unit_ids)
             continue
         costs: dict[Coalition, CoalitionCost] = {}
-        for candidate in candidates:
-            check_structural_feasibility(candidate, lot, references)
-            costs[candidate.unit_ids] = negotiate_candidate(candidate, relation, oracle)
+        with stage(observer, "negotiations") as facts:
+            for candidate in candidates:
+                check_structural_feasibility(candidate, lot, references)
+                costs[candidate.unit_ids] = negotiate_candidate(candidate, relation, oracle)
+            facts.update(
+                component_id=component.component_id,
+                candidates=len(candidates),
+                feasible=sum(1 for cost in costs.values() if cost.feasible),
+                attempts=sum(len(cost.attempts) for cost in costs.values()),
+            )
         game = build_game(
             component.component_id,
             {unit_id: references.reference(unit_id) for unit_id in unit_ids},
             {coalition: cost.cost_cents for coalition, cost in costs.items()},
             configuration,
         )
-        solution = solve_component(game, method=method, cross_checks=cross_checks, limits=limits)
+        with stage(observer, "solve") as facts:
+            solution = solve_component(
+                game, method=method, cross_checks=cross_checks, limits=limits
+            )
+            facts.update(
+                component_id=component.component_id,
+                method=solution.method,
+                checks=list(solution.checks),
+                evaluated=solution.evaluated_coalitions,
+                pruned=solution.pruned_pairs,
+                value_cents=solution.value_cents,
+            )
         for block in solution.structure:
             cost = costs[block]
             if len(block) == 1 and cost.offer_id != reference_offers[block[0]]:
@@ -425,12 +455,22 @@ def run_formation_stages(
     limits: FormationLimits = DEFAULT_LIMITS,
     method: SolverMethod = "idp",
     cross_checks: tuple[SolverMethod, ...] = ("dp", "brute_force"),
+    observer: StageObserver | None = None,
 ) -> FormationStages:
     """Same computation as ``run_formation_pipeline``, returning the lot and references too.
 
-    The body is the former pipeline, unchanged: only the return value differs.
+    The body is the former pipeline, unchanged: only the return value differs (and the optional
+    ``observer`` hears the end of each stage).
     """
-    lot = lot_admissibility(units, catalog, reference_date)
+    with stage(observer, "admissibility") as facts:
+        lot = lot_admissibility(units, catalog, reference_date)
+        facts.update(
+            status=lot.status,
+            units=len(lot.relation.units),
+            offers=len(lot.relation.offers),
+            components=len(lot.components),
+            exclusions=len(lot.exclusions),
+        )
     caching = (
         oracle if isinstance(oracle, CachingNegotiationOracle) else CachingNegotiationOracle(oracle)
     )
@@ -464,8 +504,27 @@ def run_formation_stages(
             cache_statistics=caching.statistics,
         )
         return FormationStages(lot, None, violated)
-    references = compute_reference_costs(lot, caching)
-    formation = form_coalitions(
-        lot, references, caching, limits=limits, method=method, cross_checks=cross_checks
-    )
+    with stage(observer, "references") as facts:
+        references = compute_reference_costs(lot, caching)
+        facts.update(
+            referenced=sum(1 for r in references.unit_references if r.status == "referenced"),
+            units=len(references.unit_references),
+            attempts=sum(len(r.attempts) for r in references.unit_references),
+        )
+    with stage(observer, "formation") as facts:
+        formation = form_coalitions(
+            lot,
+            references,
+            caching,
+            limits=limits,
+            method=method,
+            cross_checks=cross_checks,
+            observer=observer,
+        )
+        facts.update(
+            status=formation.status,
+            blocks=len(formation.blocks),
+            value_cents=formation.total_value_cents,
+            oracle_calls=caching.statistics.oracle_calls,
+        )
     return FormationStages(lot, references, formation)

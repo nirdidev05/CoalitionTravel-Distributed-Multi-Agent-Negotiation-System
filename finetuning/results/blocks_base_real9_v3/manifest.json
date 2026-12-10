@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "created_at_utc": "2026-12-08T19:33:37+00:00",
+  "dataset": {
+    "path": "data/finetuning/v0.2.1/regression_real_failures.jsonl",
+    "sha256": "f54d1eb489b001cb138a9fecd246240f50d1782fadebd72dc082799c8410bf00",
+    "records": 9
+  },
+  "model": "qwen2.5:7b",
+  "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "ollama_version": "0.40.16",
+  "protocol": {
+    "path": "finetuning/results/EVALUATION_PROTOCOL.md",
+    "sha256": "887356f3b57b62586f6c0767fc6f84e47ac7429a59f3adeaf580c0a67c304499"
+  },
+  "options": {
+    "timeout": 300.0,
+    "temperature": 0.0,
+    "seed": 0
+  },
+  "chunk_size": 9,
+  "evaluator": ".venv/bin/coalition-travel-eval",
+  "blocks": [
+    {
+      "index": 0,
+      "ids": [
+        "real-01-terminal-user-sentence",
+        "real-02-review-example",
+        "real-03-reference-sentence",
+        "real-04-audit-case-a",
+        "real-05-audit-answer-a",
+        "real-06-audit-case-b",
+        "real-07-audit-answer-b",
+        "real-08-demo-clarification-first-turn",
+        "real-09-demo-clarification-answer"
+      ],
+      "status": "done",
+      "file": "chunks/block-00.jsonl",
+      "file_sha256": "f54d1eb489b001cb138a9fecd246240f50d1782fadebd72dc082799c8410bf00",
+      "output": "out/block-00.json",
+      "finished_at_utc": "2026-12-08T19:37:30+00:00",
+      "seconds": 232,
+      "errors": [
+        {
+          "id": "real-06-audit-case-b",
+          "error": "StructuredOutputError"
+        },
+        {
+          "id": "real-07-audit-answer-b",
+          "error": "StructuredOutputError"
+        },
+        {
+          "id": "real-09-demo-clarification-answer",
+          "error": "StructuredOutputError"
+        }
+      ]
+    }
+  ],
+  "retries": {}
+}

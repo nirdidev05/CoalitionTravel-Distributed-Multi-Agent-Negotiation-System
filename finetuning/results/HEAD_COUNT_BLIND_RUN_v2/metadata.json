@@ -1,0 +1,71 @@
+{
+  "launched_at_utc": "2026-12-09T12:43:55.562+00:00",
+  "configuration": {
+    "experiment": "HEAD_COUNT_BLIND_v2",
+    "scope": "deterministic reader (read_total) only: no model, no profiles, no model-proposed total",
+    "calls": {
+      "request": "read_total(text)",
+      "answer": "read_total(text, answer=True)"
+    },
+    "decision_rule": "no total read -> clarification_needed; total read and ambiguous is False -> accepted_from_text; total read but ambiguous is not False -> clarification_needed, its reading and provenance still recorded (the loop would ask 'Combien de personnes voyagent ?')",
+    "provenance_rule": "the reader's own source whenever a total is read, an ambiguous one included; otherwise non_applicable",
+    "answer_mode_scope": "the answer cases call read_total(text, answer=True): the reading mode of the answers in which an isolated number is allowed (production's bare_number_allowed=True: the clarification round whose only numeric question is the head count, and the confirmation round). They do not cover the other production configuration (bare_number_allowed=False, several numeric questions in the same round), which calls read_total(text) as the request mode does.",
+    "reading_contract": {
+      "fields": {
+        "value": "int | None",
+        "source": "Source | None",
+        "ambiguous": "bool"
+      },
+      "sources": [
+        "explicit",
+        "derived"
+      ]
+    },
+    "on_error": "continue",
+    "cases_expected": 60,
+    "model": "non_applicable",
+    "generation_parameters": "non_applicable"
+  },
+  "inputs_sha256": {
+    "cases": "c8f3c7c18034c7d5cffadeaa96f454d9e3e3e1971a71d8b65f45130bbc2384c6",
+    "protocol": "6b556cd30a6a855395c91e741245f0832c31347d53e99e57f3a9d7907d63b131"
+  },
+  "inputs_sha256_frozen_in_script": {
+    "cases": "c8f3c7c18034c7d5cffadeaa96f454d9e3e3e1971a71d8b65f45130bbc2384c6",
+    "protocol": "6b556cd30a6a855395c91e741245f0832c31347d53e99e57f3a9d7907d63b131"
+  },
+  "code_sha256": {
+    "head_count.py": "c081d450d9ddcddf03ec7d42292c938f43598ce4f8e31cf2d04a47327675b9a0",
+    "clarification.py": "8f98c0ccff7a35a19d3618e326acece8eeb3d7464948f2b9a48a620d7fcdc2ae"
+  },
+  "loaded_project_modules_sha256": {
+    "coalition_travel/__init__.py": "38d1e7de8b2198f10fa11cf5ec9fe2f3c12c421ed69f38ce0d20db79aeca4733",
+    "coalition_travel/application/__init__.py": "54a179c8e5fb58d5c3f9aa42550d353c9f89eecd15553a014efa56ca82fe6c85",
+    "coalition_travel/application/clarification.py": "8f98c0ccff7a35a19d3618e326acece8eeb3d7464948f2b9a48a620d7fcdc2ae",
+    "coalition_travel/application/head_count.py": "c081d450d9ddcddf03ec7d42292c938f43598ce4f8e31cf2d04a47327675b9a0",
+    "coalition_travel/application/request_contracts.py": "d14b54aa11556b6e4336242d3e1f1558ad6d42440be61eaabae7de3b51b45ac5"
+  },
+  "orchestrator_sha256": "0d6908c1a6d3cbf8bdd1f03351a97c8d1ed6c3e326766e020b797065c0a8b3a9",
+  "note": "this marker is created before the first call to the reader and is never deleted",
+  "lock_sha256": "c90e760ea2d430c5a555ba1e8b934313b3f7cd1eddb42c7f484bb78b39303205",
+  "started_at_utc": "2026-12-09T12:43:55.563+00:00",
+  "status": "completed",
+  "cases_executed": 60,
+  "case_errors": [],
+  "orchestrator_errors": [],
+  "interruption_or_anomaly": null,
+  "finished_at_utc": "2026-12-09T12:43:55.819+00:00",
+  "archive_in_order": true,
+  "ambiguous_accepted": [],
+  "integrity_unchanged": true,
+  "integrity_differences": [],
+  "archive_structure_problems": [],
+  "raw_outputs_sha256_expected": "b322bc51504e072b2df932d1e67d18a4fc9619bc42a8f5253438f55dbb6c8560",
+  "raw_outputs_sha256_after": "b322bc51504e072b2df932d1e67d18a4fc9619bc42a8f5253438f55dbb6c8560",
+  "code_sha256_after": {
+    "head_count.py": "c081d450d9ddcddf03ec7d42292c938f43598ce4f8e31cf2d04a47327675b9a0",
+    "clarification.py": "8f98c0ccff7a35a19d3618e326acece8eeb3d7464948f2b9a48a620d7fcdc2ae"
+  },
+  "orchestrator_sha256_after": "0d6908c1a6d3cbf8bdd1f03351a97c8d1ed6c3e326766e020b797065c0a8b3a9",
+  "archived_copy_sha256": "0d6908c1a6d3cbf8bdd1f03351a97c8d1ed6c3e326766e020b797065c0a8b3a9"
+}

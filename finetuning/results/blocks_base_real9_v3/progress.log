@@ -1,0 +1,3 @@
+[2026-12-08 20:33:37] qwen2.5:7b: 1 block(s) to run out of 1
+[2026-12-08 20:33:37] block 1/1 (real-01-terminal-user-sentence..real-09-demo-clarification-answer), batterie 27%
+[2026-12-08 20:37:30]   done in 3.9 min, 3 failed call(s)

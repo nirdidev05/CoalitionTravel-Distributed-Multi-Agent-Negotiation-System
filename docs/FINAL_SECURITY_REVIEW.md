@@ -20,7 +20,7 @@ trouvées et leur traitement.
 | Catalogues et carnets | altération | SHA-256 comparé au manifeste ; JSON strict (pas de flottants, de NaN ni de clés dupliquées) ; C1 à C6 |
 | Sortie CLI | fuite de données privées | contrats fermés ; T-CONF-1 à T-CONF-3 ; aucune empreinte privée ni aucun chemin |
 | SQLite (RAG) | concurrence, réindexation | écritures dans `BEGIN IMMEDIATE` ; remplacement transactionnel d'un document ; identité de l'espace vectoriel vérifiée |
-| Configuration | `OLLAMA_MODEL`, `OLLAMA_BASE_URL` | URL HTTP(S) absolue exigée ; aucun secret n'est requis ni lu dans un fichier versionné |
+| Configuration | `OLLAMA_MODEL` (défaut `qwen2.5-7b-coalition-s0` depuis le 2026-12-10), `OLLAMA_BASE_URL`, `.env` facultatif (`coalition_travel.config`) | URL HTTP(S) absolue exigée ; aucun secret n'est requis ni lu dans un fichier versionné |
 
 ## 2. Contrôles exécutés
 
@@ -103,3 +103,27 @@ trouvées et leur traitement.
 4. **Dépendance binaire.** L'exactitude du MILP dépend de la roue SciPy de la
    plateforme : voir `docs/FINAL_PROJECT_AUDIT.md`, §5. Une sélection invalide est
    détectée (`PartitionInvalid`), jamais acceptée en silence.
+
+
+---
+
+## Mise à jour du 2026-12-10 : API, interface, historique et RAG
+
+Surface ajoutée : un backend FastAPI, une interface Streamlit, une base d'historique SQLite et des routes de documents.
+**Périmètre : démonstration locale, un seul utilisateur, sans authentification.** Le backend écoute `127.0.0.1` par défaut
+(`run_app.sh`) ; l'exposer sur un réseau demanderait une authentification, un CORS explicite et un contrôle de débit,
+qui n'existent pas.
+
+| Risque | Contrôle en place | Vérifié par |
+|---|---|---|
+| Texte libre excessif ou malveillant | 12 000 caractères (validation Pydantic de l'API et de l'adaptateur) ; délimiteurs `<request>` neutralisés ; le texte reste de la donnée | `tests/test_api.py` (422), `tests/test_ollama_adapter.py` |
+| Injection SQL dans l'historique | requêtes **paramétrées** uniquement ; aucune chaîne SQL construite avec une donnée de la personne | `tests/test_history_store.py` |
+| Fuite de termes privés de vendeurs | les rapports sont bâtis sur le catalogue **public** et les journaux publics ; aucun plancher n'y figure | `test_no_private_seller_term_reaches_a_report`, `test_api.py::test_models_verify_catalog_and_examples` |
+| Fichier téléversé (RAG) | `.txt` / `.md` seulement, UTF-8, 200 Ko au plus, jamais exécuté ni interprété | `test_uploads_are_limited_to_small_utf8_text_or_markdown` |
+| Document RAG hostile | extraits non fiables : balises neutralisées, consigne de ne pas obéir, aucun modèle appelé sans passage pertinent ; RAG absent du moteur | `tests/test_rag_service.py` |
+| Substitution silencieuse du modèle | le modèle qui répond est comparé à celui qui est demandé ; un autre modèle donne une erreur 502 et la réponse n'est jamais utilisée | `tests/test_llm_call_tracing.py`, `test_e2e_scenarios.py` (7) |
+| Données personnelles dans les traces | la demande est conservée (l'historique l'affiche) mais les traces d'appel ne contiennent que sa longueur ; `DELETE /runs/{id}` supprime tout | `test_the_trace_holds_the_length_of_the_request_never_its_text`, `test_deleting_a_run_removes_everything` |
+| Poids de modèle commités | `*.gguf` et `*.safetensors` ignorés par Git ; le GGUF invalide est en quarantaine | `.gitignore`, `artifacts/quarantine/README.md` |
+| Sessions de dialogue | en mémoire, 2 h, 200 au plus ; identifiant aléatoire de 64 bits | `test_sessions_expire_and_are_bounded` |
+
+Limites assumées : pas d'authentification, pas de limite de débit, pas de chiffrement de la base d'historique.

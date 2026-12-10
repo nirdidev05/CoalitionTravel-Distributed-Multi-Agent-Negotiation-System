@@ -15,10 +15,8 @@ Demonstration mode only (ID-1): the versioned catalogue v1 and demand pool v1.
 """
 
 import argparse
-import asyncio
 import errno
 import json
-import os
 import re
 import sys
 from datetime import date
@@ -30,16 +28,25 @@ from coalition_travel.application.request_contracts import (
     TravelRequestDraft,
     is_route_request,
 )
+from coalition_travel.application.request_session import (
+    ACCEPTED_ANSWERS,
+    RequestSession,
+)
 from coalition_travel.application.request_understanding import (
-    RequestInputError,
-    understand_request,
     validate_request_draft,
+    with_indicative_cap,
 )
 from coalition_travel.application.travel_workflow import plan_travel_request
 from coalition_travel.application.trip_proposal import (
     draft_json_extraction,
     llm_extraction,
     replay_extraction,
+)
+from coalition_travel.config import (
+    DEFAULT_TIMEOUT_SECONDS,
+    TUNED_MODEL,
+    ConfigError,
+    load_settings,
 )
 from coalition_travel.infrastructure.catalog.places import load_place_directory
 from coalition_travel.infrastructure.demand.demand_pool import load_demand_pool
@@ -87,10 +94,12 @@ EXIT_NOT_VALIDATED = 4
 EXIT_USAGE = 64  # sysexits EX_USAGE (D-I3-3)
 EXIT_INTERRUPTED = 130
 
-MAX_CLARIFICATION_ROUNDS = 3
-DEFAULT_OLLAMA_TIMEOUT_SECONDS = 180.0
+# Defaults live in coalition_travel.config (single configuration, final mission phase 2).
+DEFAULT_OLLAMA_TIMEOUT_SECONDS = DEFAULT_TIMEOUT_SECONDS
+# Default extraction model: the fine-tuned model. OLLAMA_MODEL replaces it; there is never a
+# silent fallback to the base model (an absent model is an explicit error, exit code 1).
+DEFAULT_OLLAMA_MODEL = TUNED_MODEL
 MAX_INPUT_FILE_BYTES = 1_000_000  # --draft-json (final mission, security review)
-ACCEPTED_ANSWERS = frozenset({"o", "oui"})
 REQUEST_QUESTION = "Décrivez votre demande de voyage : "
 VALIDATION_QUESTION = "Valider cette demande et lancer la simulation ? [o/N] "
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -136,6 +145,20 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+class _LazyPlaces:
+    """The place directory, loaded on first use only (a v1 request never needs it)."""
+
+    def __init__(self, command):
+        self._command = command
+
+    def resolve(self, spelling):
+        return self._command.places.resolve(spelling)
+
+    @property
+    def names(self):
+        return self._command.places.names
+
+
 class _Command:
     def __init__(self, stdin, stdout, stderr, environ, open_market, load_pool, today):
         self.stdin, self.stdout, self.stderr = stdin, stdout, stderr
@@ -146,6 +169,8 @@ class _Command:
         self.reference_date: date | None = None
         self.as_json = False
         self.route = False  # the version of the request (D-I4-1); decides the documents
+        self.assume_yes = False  # --yes: no confirmation can be asked
+        self.summary_notes: dict[str, str] = {}  # where a value comes from (shown in the summary)
         self._places = None
 
     # --- streams --------------------------------------------------------------------
@@ -187,6 +212,7 @@ class _Command:
             except ValueError:
                 raise UsageError("la date de référence doit avoir la forme AAAA-MM-JJ.") from None
         self.as_json = args.json
+        self.assume_yes = args.yes
         return args
 
     def read_inputs(self, args):
@@ -216,25 +242,17 @@ class _Command:
                     "Fichier de --extractor-replay introuvable ou illisible."
                 ) from None
             return None, extractor
-        model = self.environ.get("OLLAMA_MODEL", "").strip()
-        if not model:
-            raise UsageError(
-                "--prompt et la saisie demandent la variable OLLAMA_MODEL, "
-                "ou l'option --extractor-replay."
-            )
         self.source = "llm"
-        base_url = self.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
-        # Final mission: a 7B model with the full transport schema needs about 30 s per
-        # call on the reference laptop, so the 60 s adapter default was too short.
-        raw_timeout = self.environ.get("OLLAMA_TIMEOUT_SECONDS", "").strip()
         try:
-            timeout = float(raw_timeout) if raw_timeout else DEFAULT_OLLAMA_TIMEOUT_SECONDS
-        except ValueError:
-            raise UsageError("OLLAMA_TIMEOUT_SECONDS doit être un nombre de secondes.") from None
-        if not 0 < timeout <= 3600:
-            raise UsageError("OLLAMA_TIMEOUT_SECONDS doit être compris entre 0 et 3600.")
+            settings = load_settings(self.environ)
+        except ConfigError as exc:
+            raise UsageError(str(exc)) from None
         return None, OllamaStructuredRequestExtractor(
-            model, base_url=base_url, timeout_seconds=timeout
+            settings.ollama_model,
+            base_url=settings.ollama_base_url,
+            timeout_seconds=settings.ollama_timeout_seconds,
+            max_input_chars=settings.max_input_chars,
+            seed=settings.ollama_seed,
         )
 
     def extraction(self, extractor):
@@ -285,6 +303,7 @@ class _Command:
         except ValidationError as exc:
             self.route = _raw_is_route(draft_bytes)
             return invalid_document(errors=reduce_validation_error(exc), **self.common())
+        draft = with_indicative_cap(draft)  # P-B5: an indicative amount becomes the cap
         self.route = is_route_request(draft)
         refused = self.refuse_forbidden_strings(draft)
         if refused is not None:
@@ -313,52 +332,46 @@ class _Command:
         )
 
     def from_text(self, text, extractor):
+        """Stateful clarification (audit of 2026-12-04), driven through the terminal.
+
+        The whole loop lives in ``RequestSession`` (shared with the API): this method only shows
+        its questions on standard error and brings the answers back from standard input.
+        """
         if text is None:
             text = self.ask(REQUEST_QUESTION).rstrip("\n")
-        rounds = 0
-        while True:
-            try:
-                result = asyncio.run(understand_request(text, extractor, self.reference_date))
-            except RequestInputError as exc:
-                return invalid_document(errors=[str(exc)], **self.common())
-            request = result.request
-            if request is not None:
-                self.route = is_route_request(request)
-                refused = self.refuse_forbidden_strings(request)
-                if refused is not None:
-                    return refused
-            if request is not None and self.route:
-                resolved, unknown = self.resolve_places(request)
-                if unknown:  # a clarification round that lists the known places
-                    if rounds == MAX_CLARIFICATION_ROUNDS:
-                        return self.unknown_place(unknown)
-                    message = unknown_place_message(unknown, self.places.names)
-                    answer = self.ask(
-                        f"Précision {rounds + 1}/{MAX_CLARIFICATION_ROUNDS} : {message} "
-                    )
-                    if answer == "":
-                        return self.unknown_place(unknown)
-                    text = text + "\n" + answer.rstrip("\n")
-                    rounds += 1
-                    continue
-                request = resolved
-            if result.status == "ready":
-                return request
-            if result.status == "invalid":
-                return invalid_document(errors=result.errors, **self.common())
-            missing = result.missing_fields
-            if rounds == MAX_CLARIFICATION_ROUNDS:
-                return needs_clarification_document(
-                    missing_fields=missing, rounds=rounds, **self.common()
-                )
-            questions = " ".join(CLARIFICATION_QUESTIONS[field] for field in missing)
-            answer = self.ask(f"Précision {rounds + 1}/{MAX_CLARIFICATION_ROUNDS} : {questions} ")
-            if answer == "":  # end of input during a round
-                return needs_clarification_document(
-                    missing_fields=missing, rounds=rounds, **self.common()
-                )
-            text = text + "\n" + answer.rstrip("\n")
-            rounds += 1
+        session = RequestSession(
+            extractor,
+            self.reference_date,
+            source=self.source,
+            assume_yes=self.assume_yes,
+            places=_LazyPlaces(self),
+            forbidden_fields=forbidden_user_fields,
+            clarification_questions=CLARIFICATION_QUESTIONS,
+            unknown_place_message=unknown_place_message,
+        )
+        outcome = session.start(text)
+        while outcome.status == "question":
+            outcome = session.answer(self.ask(outcome.question.text))
+        self.route = session.route
+        return self.obtained_from(outcome)
+
+    def obtained_from(self, outcome):
+        """The request to go on with, or the status document that ends the command."""
+        if outcome.status == "ready":
+            self.summary_notes = dict(outcome.notes)
+            return outcome.request
+        if outcome.status == "forbidden_terms":
+            return invalid_document(
+                errors=[forbidden_term_error(path) for path in outcome.forbidden_paths],
+                **self.common(),
+            )
+        if outcome.status == "invalid":
+            return invalid_document(errors=outcome.errors, **self.common())
+        if outcome.status == "unknown_place":
+            return self.unknown_place(outcome.unknown_fields)
+        return needs_clarification_document(
+            missing_fields=outcome.missing_fields, rounds=outcome.rounds, **self.common()
+        )
 
     def validated(self, yes: bool):
         """None when the person validates; otherwise the not_validated document."""
@@ -400,7 +413,7 @@ class _Command:
         self.remember(pool_path, pool_path.name)
         market = self.open_market(catalog_path, self.reference_date)
         pool = self.load_pool(pool_path)
-        self.say(render_request_summary(draft))
+        self.say(render_request_summary(draft, notes=self.summary_notes))
         refusal = self.validated(args.yes)
         if refusal is not None:
             return self.finish_with_status(refusal)
@@ -459,7 +472,7 @@ def run(
         stdin or sys.stdin,
         stdout or sys.stdout,
         stderr or sys.stderr,
-        os.environ if environ is None else environ,
+        environ,  # None: the process environment and the optional .env (load_settings)
         open_market,
         load_pool,
         today,

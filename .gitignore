@@ -12,3 +12,14 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Model weights are never committed (the tuned model is verified by SHA-256, see finetuning/model_freeze.json)
+*.gguf
+*.safetensors
+artifacts/quarantine/
+# Runtime data of the application (SQLite history, uploaded RAG documents)
+var/
+.streamlit/secrets.toml
+
+# macOS
+.DS_Store

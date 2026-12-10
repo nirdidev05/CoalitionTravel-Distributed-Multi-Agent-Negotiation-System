@@ -1,0 +1,5 @@
+python 3.14.2 (/Users/mac/Desktop/technique-ia-tp/.venv/bin/python)
+platform macOS-27.0-arm64-arm-64bit-Mach-O
+pydantic 2.14.3
+git commit e28321315d00d52ef0313c4fb7b6e2b4f753c0cf (branche p1-coalition-foundations); fichiers modifiés sous Multi-Agent et tests : 24
+modèle : non_applicable ; paramètres de génération : non_applicable (lecteur déterministe seul)

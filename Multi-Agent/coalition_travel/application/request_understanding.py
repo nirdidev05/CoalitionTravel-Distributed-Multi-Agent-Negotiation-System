@@ -3,6 +3,7 @@
 import asyncio
 from dataclasses import dataclass
 from datetime import date, datetime
+from decimal import Decimal
 from time import perf_counter
 from typing import Literal, Protocol
 
@@ -49,6 +50,26 @@ class RequestUnderstandingResult:
     latency_ms: float | None = None
     provider: str | None = None
     model: str | None = None
+
+
+# P-B5: "environ 500" is extracted as indicative_budget_per_person, never as a cap. The application
+# turns it into the cap used by the negotiation, with this fixed margin (500 -> 550, ceiling
+# inclusive). It is a business rule of the code, not of the model weights: change it here.
+INDICATIVE_BUDGET_MARGIN = Decimal(50)
+
+
+def with_indicative_cap(request: TravelRequestDraft) -> TravelRequestDraft:
+    """The request as the negotiation uses it.
+
+    An indicative amount without a stated cap becomes the cap, the amount plus the fixed margin.
+    A stated cap always wins, and a request without an indicative amount is returned unchanged
+    (the same object), so every existing request behaves exactly as before. Idempotent.
+    """
+    if request.budget_per_person is not None or request.indicative_budget_per_person is None:
+        return request
+    data = request.model_dump(mode="python")
+    data["budget_per_person"] = request.indicative_budget_per_person + INDICATIVE_BUDGET_MARGIN
+    return TravelRequestDraft.model_validate(data)
 
 
 REQUIRED_FIELDS = ("destination", "travellers", "budget_per_person")
@@ -207,8 +228,14 @@ async def understand_request(
     extractor: StructuredRequestExtractor,
     reference_date: date,
     knowledge_service=None,
+    *,
+    finalise: bool = True,
 ) -> RequestUnderstandingResult:
     """Run extraction, schema validation and business validation in order.
+
+    ``finalise`` turns an indicative budget into a cap before validating. A caller that grounds
+    the draft in the text first (the CLI) passes False and finalises after grounding, so a cap
+    can never outlive an indicative amount that the text does not contain.
 
     Technical extraction errors intentionally propagate to the caller. They must be
     observable as infrastructure or contract failures, not mislabeled as user input errors.
@@ -241,6 +268,8 @@ async def understand_request(
         raise ExtractorContractError(
             f"extractor must return a validated TravelRequestDraft; received {type(draft).__name__}"
         )
+    if finalise:
+        draft = with_indicative_cap(draft)
     result = validate_request_draft(draft, reference_date)
     return RequestUnderstandingResult(
         status=result.status,

@@ -1,0 +1,1137 @@
+{
+  "dataset": {
+    "path": "data/finetuning/v0.2.1/eval_validation.jsonl",
+    "sha256": "d35f46fcc11bdfa8964ad79e1a39be1ab52452751f452cac22a724021f4c7804",
+    "records": 150
+  },
+  "complete": true,
+  "runs": {
+    "base": {
+      "file": "finetuning/results/baseline_validation_v0.2.1_qwen2.5-7b_seed0.json",
+      "sha256": "543e0cf94ae09714786c5a9db323e77806b477be305ff1cbe9d4cc6dfef9b027",
+      "recorded_at_utc": "2026-12-08T12:31:39.798678+00:00",
+      "dataset_sha256": "d35f46fcc11bdfa8964ad79e1a39be1ab52452751f452cac22a724021f4c7804",
+      "prompt_version": "travel-request-extraction-v3",
+      "schema_transport": "all-keys-required-v1",
+      "inference_parameters": {
+        "temperature": 0.0,
+        "stream": false,
+        "seed": 0
+      },
+      "timeout_seconds": 300.0,
+      "aggregates_recomputed": {
+        "files": 1,
+        "mismatches": []
+      },
+      "model": "qwen2.5:7b",
+      "digest": null
+    },
+    "tuned": {
+      "directory": "finetuning/results/blocks_tuned_validation_v0.2.1_seed0",
+      "manifest_sha256": "b14d0ecd6ad12a442af7d26fed55bc0f0fd9c173fda237aea3204f335be75b29",
+      "protocol_sha256": "887356f3b57b62586f6c0767fc6f84e47ac7429a59f3adeaf580c0a67c304499",
+      "ollama_version": "0.40.16",
+      "created_at_utc": "2026-12-08T19:47:55+00:00",
+      "dataset_sha256": "d35f46fcc11bdfa8964ad79e1a39be1ab52452751f452cac22a724021f4c7804",
+      "options": {
+        "timeout": 300.0,
+        "temperature": 0.0,
+        "seed": 0
+      },
+      "aggregates_recomputed": {
+        "files": 10,
+        "mismatches": []
+      },
+      "model": "qwen2.5-7b-coalition-s0",
+      "digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
+      "blocks": "10/10",
+      "replayed": []
+    }
+  },
+  "examples_compared": 150,
+  "raw": {
+    "primary": {
+      "n": 150,
+      "base": 0,
+      "tuned": 133,
+      "base_only": 0,
+      "tuned_only": 133,
+      "difference": 0.8866666666666667,
+      "mcnemar_p": 1.8367099231598242e-40,
+      "base_wilson": [
+        1.734723475976807e-18,
+        0.024970244752164417
+      ],
+      "tuned_wilson": [
+        0.8259972496074807,
+        0.9280257611175121
+      ],
+      "difference_ci95": [
+        0.8333333333333334,
+        0.9333333333333333
+      ]
+    },
+    "per_field": {
+      "destination": {
+        "n": 150,
+        "base": 141,
+        "tuned": 148,
+        "base_only": 2,
+        "tuned_only": 9,
+        "difference": 0.04666666666666667,
+        "mcnemar_p": 0.0654296875,
+        "holm_p": 0.26171875
+      },
+      "travellers": {
+        "n": 150,
+        "base": 35,
+        "tuned": 144,
+        "base_only": 0,
+        "tuned_only": 109,
+        "difference": 0.7266666666666667,
+        "mcnemar_p": 3.0814879110195774e-33,
+        "holm_p": 4.3140830754274083e-32
+      },
+      "budget_per_person": {
+        "n": 150,
+        "base": 143,
+        "tuned": 148,
+        "base_only": 2,
+        "tuned_only": 7,
+        "difference": 0.03333333333333333,
+        "mcnemar_p": 0.1796875,
+        "holm_p": 0.359375
+      },
+      "indicative_budget_per_person": {
+        "n": 150,
+        "base": 134,
+        "tuned": 148,
+        "base_only": 1,
+        "tuned_only": 15,
+        "difference": 0.09333333333333334,
+        "mcnemar_p": 0.000518798828125,
+        "holm_p": 0.00311279296875
+      },
+      "currency": {
+        "n": 150,
+        "base": 147,
+        "tuned": 148,
+        "base_only": 2,
+        "tuned_only": 3,
+        "difference": 0.006666666666666667,
+        "mcnemar_p": 1.0,
+        "holm_p": 1.0
+      },
+      "departure_after": {
+        "n": 150,
+        "base": 98,
+        "tuned": 141,
+        "base_only": 1,
+        "tuned_only": 44,
+        "difference": 0.2866666666666667,
+        "mcnemar_p": 2.6147972675971687e-12,
+        "holm_p": 2.3533175408374518e-11
+      },
+      "arrival_before": {
+        "n": 150,
+        "base": 81,
+        "tuned": 148,
+        "base_only": 1,
+        "tuned_only": 68,
+        "difference": 0.44666666666666666,
+        "mcnemar_p": 2.371692252312041e-19,
+        "holm_p": 2.608861477543245e-18
+      },
+      "direct_flight": {
+        "n": 150,
+        "base": 49,
+        "tuned": 148,
+        "base_only": 0,
+        "tuned_only": 99,
+        "difference": 0.66,
+        "mcnemar_p": 3.1554436208840472e-30,
+        "holm_p": 4.1020767071492614e-29
+      },
+      "excluded_suppliers": {
+        "n": 150,
+        "base": 138,
+        "tuned": 145,
+        "base_only": 2,
+        "tuned_only": 9,
+        "difference": 0.04666666666666667,
+        "mcnemar_p": 0.0654296875,
+        "holm_p": 0.26171875
+      },
+      "profiles": {
+        "n": 150,
+        "base": 12,
+        "tuned": 147,
+        "base_only": 0,
+        "tuned_only": 135,
+        "difference": 0.9,
+        "mcnemar_p": 4.591774807899561e-41,
+        "holm_p": 6.887662211849341e-40
+      },
+      "origin": {
+        "n": 150,
+        "base": 134,
+        "tuned": 147,
+        "base_only": 2,
+        "tuned_only": 15,
+        "difference": 0.08666666666666667,
+        "mcnemar_p": 0.002349853515625,
+        "holm_p": 0.011749267578125
+      },
+      "trip_type": {
+        "n": 150,
+        "base": 111,
+        "tuned": 147,
+        "base_only": 2,
+        "tuned_only": 38,
+        "difference": 0.24,
+        "mcnemar_p": 1.4933903003111482e-09,
+        "holm_p": 1.0453732102178037e-08
+      },
+      "departure_before": {
+        "n": 150,
+        "base": 54,
+        "tuned": 140,
+        "base_only": 4,
+        "tuned_only": 90,
+        "difference": 0.5733333333333334,
+        "mcnemar_p": 3.219068471442615e-22,
+        "holm_p": 3.862882165731138e-21
+      },
+      "return_after": {
+        "n": 150,
+        "base": 105,
+        "tuned": 146,
+        "base_only": 1,
+        "tuned_only": 42,
+        "difference": 0.2733333333333333,
+        "mcnemar_p": 1.000444171950221e-11,
+        "holm_p": 8.003553375601768e-11
+      },
+      "return_before": {
+        "n": 150,
+        "base": 92,
+        "tuned": 146,
+        "base_only": 1,
+        "tuned_only": 55,
+        "difference": 0.36,
+        "mcnemar_p": 1.582067810090848e-15,
+        "holm_p": 1.582067810090848e-14
+      }
+    },
+    "profile_exact": {
+      "n": 150,
+      "base": 12,
+      "tuned": 147,
+      "base_only": 0,
+      "tuned_only": 135,
+      "difference": 0.9,
+      "mcnemar_p": 4.591774807899561e-41
+    },
+    "status": {
+      "base": 84,
+      "tuned": 144,
+      "n": 150,
+      "false_clarification_base": 58,
+      "false_clarification_tuned": 1,
+      "expected_ready": 61
+    }
+  },
+  "failed_calls": {
+    "base": {
+      "StructuredOutputError": 3
+    },
+    "tuned": {
+      "StructuredOutputError": 2
+    }
+  },
+  "travellers": {
+    "base": {
+      "correct": 35,
+      "omitted": 109,
+      "invented": 3,
+      "wrong": 0,
+      "failed": 3
+    },
+    "tuned": {
+      "correct": 144,
+      "omitted": 0,
+      "invented": 2,
+      "wrong": 2,
+      "failed": 2
+    }
+  },
+  "families": {
+    "a": {
+      "n": 30,
+      "base": 0,
+      "tuned": 27,
+      "tuned_wilson": [
+        0.7437891726682571,
+        0.9654001115225814
+      ]
+    },
+    "b": {
+      "n": 14,
+      "base": 0,
+      "tuned": 14,
+      "tuned_wilson": [
+        0.7846891945970195,
+        0.9999999999999999
+      ]
+    },
+    "d": {
+      "n": 30,
+      "base": 0,
+      "tuned": 28,
+      "tuned_wilson": [
+        0.7867654148312584,
+        0.9815229763754831
+      ]
+    },
+    "l": {
+      "n": 16,
+      "base": 0,
+      "tuned": 13,
+      "tuned_wilson": [
+        0.5699111883245088,
+        0.9340840098021131
+      ]
+    },
+    "p": {
+      "n": 19,
+      "base": 0,
+      "tuned": 14,
+      "tuned_wilson": [
+        0.5120844892295056,
+        0.8819358772791221
+      ]
+    },
+    "pref": {
+      "n": 11,
+      "base": 0,
+      "tuned": 11,
+      "tuned_wilson": [
+        0.7411670300055737,
+        1.0
+      ]
+    },
+    "v": {
+      "n": 30,
+      "base": 0,
+      "tuned": 26,
+      "tuned_wilson": [
+        0.7031867316460598,
+        0.9469034455288754
+      ]
+    }
+  },
+  "grounded": {
+    "primary": {
+      "n": 150,
+      "base": 0,
+      "tuned": 133,
+      "base_only": 0,
+      "tuned_only": 133,
+      "difference": 0.8866666666666667,
+      "mcnemar_p": 1.8367099231598242e-40,
+      "base_wilson": [
+        1.734723475976807e-18,
+        0.024970244752164417
+      ],
+      "tuned_wilson": [
+        0.8259972496074807,
+        0.9280257611175121
+      ],
+      "difference_ci95": [
+        0.8333333333333334,
+        0.9333333333333333
+      ]
+    },
+    "per_field": {
+      "destination": {
+        "n": 150,
+        "base": 141,
+        "tuned": 148,
+        "base_only": 2,
+        "tuned_only": 9,
+        "difference": 0.04666666666666667,
+        "mcnemar_p": 0.0654296875,
+        "holm_p": 0.3271484375
+      },
+      "travellers": {
+        "n": 150,
+        "base": 112,
+        "tuned": 144,
+        "base_only": 1,
+        "tuned_only": 33,
+        "difference": 0.21333333333333335,
+        "mcnemar_p": 4.0745362639427185e-09,
+        "holm_p": 3.259629011154175e-08
+      },
+      "budget_per_person": {
+        "n": 150,
+        "base": 143,
+        "tuned": 148,
+        "base_only": 2,
+        "tuned_only": 7,
+        "difference": 0.03333333333333333,
+        "mcnemar_p": 0.1796875,
+        "holm_p": 0.5390625
+      },
+      "indicative_budget_per_person": {
+        "n": 150,
+        "base": 137,
+        "tuned": 148,
+        "base_only": 1,
+        "tuned_only": 12,
+        "difference": 0.07333333333333333,
+        "mcnemar_p": 0.00341796875,
+        "holm_p": 0.0205078125
+      },
+      "currency": {
+        "n": 150,
+        "base": 147,
+        "tuned": 148,
+        "base_only": 2,
+        "tuned_only": 3,
+        "difference": 0.006666666666666667,
+        "mcnemar_p": 1.0,
+        "holm_p": 1.0
+      },
+      "departure_after": {
+        "n": 150,
+        "base": 103,
+        "tuned": 142,
+        "base_only": 1,
+        "tuned_only": 40,
+        "difference": 0.26,
+        "mcnemar_p": 3.8198777474462986e-11,
+        "holm_p": 3.4378899727016687e-10
+      },
+      "arrival_before": {
+        "n": 150,
+        "base": 81,
+        "tuned": 148,
+        "base_only": 1,
+        "tuned_only": 68,
+        "difference": 0.44666666666666666,
+        "mcnemar_p": 2.371692252312041e-19,
+        "holm_p": 2.846030702774449e-18
+      },
+      "direct_flight": {
+        "n": 150,
+        "base": 49,
+        "tuned": 148,
+        "base_only": 0,
+        "tuned_only": 99,
+        "difference": 0.66,
+        "mcnemar_p": 3.1554436208840472e-30,
+        "holm_p": 4.417621069237666e-29
+      },
+      "excluded_suppliers": {
+        "n": 150,
+        "base": 138,
+        "tuned": 145,
+        "base_only": 2,
+        "tuned_only": 9,
+        "difference": 0.04666666666666667,
+        "mcnemar_p": 0.0654296875,
+        "holm_p": 0.3271484375
+      },
+      "profiles": {
+        "n": 150,
+        "base": 12,
+        "tuned": 147,
+        "base_only": 0,
+        "tuned_only": 135,
+        "difference": 0.9,
+        "mcnemar_p": 4.591774807899561e-41,
+        "holm_p": 6.887662211849341e-40
+      },
+      "origin": {
+        "n": 150,
+        "base": 134,
+        "tuned": 147,
+        "base_only": 2,
+        "tuned_only": 15,
+        "difference": 0.08666666666666667,
+        "mcnemar_p": 0.002349853515625,
+        "holm_p": 0.016448974609375
+      },
+      "trip_type": {
+        "n": 150,
+        "base": 140,
+        "tuned": 145,
+        "base_only": 2,
+        "tuned_only": 7,
+        "difference": 0.03333333333333333,
+        "mcnemar_p": 0.1796875,
+        "holm_p": 0.5390625
+      },
+      "departure_before": {
+        "n": 150,
+        "base": 55,
+        "tuned": 141,
+        "base_only": 3,
+        "tuned_only": 89,
+        "difference": 0.5733333333333334,
+        "mcnemar_p": 5.244963240504083e-23,
+        "holm_p": 6.818452212655308e-22
+      },
+      "return_after": {
+        "n": 150,
+        "base": 105,
+        "tuned": 146,
+        "base_only": 1,
+        "tuned_only": 42,
+        "difference": 0.2733333333333333,
+        "mcnemar_p": 1.000444171950221e-11,
+        "holm_p": 1.000444171950221e-10
+      },
+      "return_before": {
+        "n": 150,
+        "base": 92,
+        "tuned": 146,
+        "base_only": 1,
+        "tuned_only": 55,
+        "difference": 0.36,
+        "mcnemar_p": 1.582067810090848e-15,
+        "holm_p": 1.740274591099933e-14
+      }
+    },
+    "profile_exact": {
+      "n": 150,
+      "base": 12,
+      "tuned": 147,
+      "base_only": 0,
+      "tuned_only": 135,
+      "difference": 0.9,
+      "mcnemar_p": 4.591774807899561e-41
+    },
+    "status": {
+      "base": 89,
+      "tuned": 145,
+      "n": 150,
+      "false_clarification_base": 51,
+      "false_clarification_tuned": 2,
+      "expected_ready": 61
+    },
+    "code_sha256": {
+      "clarification.py": "8f98c0ccff7a35a19d3618e326acece8eeb3d7464948f2b9a48a620d7fcdc2ae",
+      "head_count.py": "c081d450d9ddcddf03ec7d42292c938f43598ce4f8e31cf2d04a47327675b9a0"
+    }
+  },
+  "grounding_effect": {
+    "base": {
+      "n": 150,
+      "base": 0,
+      "tuned": 0,
+      "base_only": 0,
+      "tuned_only": 0,
+      "difference": 0.0,
+      "mcnemar_p": 1.0
+    },
+    "tuned": {
+      "n": 150,
+      "base": 133,
+      "tuned": 133,
+      "base_only": 2,
+      "tuned_only": 2,
+      "difference": 0.0,
+      "mcnemar_p": 1.0
+    }
+  },
+  "latency_ms": {
+    "base": {
+      "median": 31028.640812495723,
+      "p95": 128957.8331670491
+    },
+    "tuned": {
+      "median": 15218.761812458979,
+      "p95": 30229.041749960743
+    }
+  },
+  "tuned_failures": [
+    {
+      "id": "val-0023",
+      "case_type": "l_alias_code",
+      "error": null,
+      "wrong_fields": {
+        "departure_after": {
+          "expected": "2027-07-05",
+          "actual": "2027-06-30"
+        },
+        "departure_before": {
+          "expected": "2027-07-05",
+          "actual": "2027-06-30"
+        }
+      }
+    },
+    {
+      "id": "val-0031",
+      "case_type": "v_idiom",
+      "error": null,
+      "wrong_fields": {
+        "travellers": {
+          "expected": 4,
+          "actual": 5
+        }
+      }
+    },
+    {
+      "id": "val-0035",
+      "case_type": "v_digit",
+      "error": null,
+      "wrong_fields": {
+        "origin": {
+          "expected": "Nice",
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "val-0041",
+      "case_type": "v_oor",
+      "error": null,
+      "wrong_fields": {
+        "travellers": {
+          "expected": null,
+          "actual": 2
+        }
+      }
+    },
+    {
+      "id": "val-0045",
+      "case_type": "a_contradiction",
+      "error": null,
+      "wrong_fields": {
+        "travellers": {
+          "expected": null,
+          "actual": 4
+        }
+      }
+    },
+    {
+      "id": "val-0046",
+      "case_type": "a_either_or",
+      "error": null,
+      "wrong_fields": {
+        "departure_before": {
+          "expected": "2027-09-26",
+          "actual": "2027-09-19"
+        }
+      }
+    },
+    {
+      "id": "val-0047",
+      "case_type": "p_remainder",
+      "error": null,
+      "wrong_fields": {
+        "departure_after": {
+          "expected": "2028-03-27",
+          "actual": "2028-04-06"
+        },
+        "departure_before": {
+          "expected": "2028-03-27",
+          "actual": "2028-04-06"
+        }
+      }
+    },
+    {
+      "id": "val-0055",
+      "case_type": "l_negated",
+      "error": null,
+      "wrong_fields": {
+        "excluded_suppliers": {
+          "expected": [],
+          "actual": [
+            "Strasbourg"
+          ]
+        }
+      }
+    },
+    {
+      "id": "val-0076",
+      "case_type": "p_supplier_split",
+      "error": null,
+      "wrong_fields": {
+        "travellers": {
+          "expected": 7,
+          "actual": 5
+        },
+        "departure_after": {
+          "expected": "2027-11-02",
+          "actual": "2027-10-31"
+        },
+        "excluded_suppliers": {
+          "expected": [],
+          "actual": [
+            "Orvalis"
+          ]
+        },
+        "profiles": {
+          "expected": [
+            {
+              "profile_id": "groupe-1",
+              "traveller_count": 5,
+              "budget_per_person": null,
+              "departure_after": null,
+              "arrival_before": null,
+              "direct_flight": null,
+              "excluded_suppliers": [
+                "Orvalis"
+              ],
+              "departure_before": null,
+              "return_after": null,
+              "return_before": null
+            },
+            {
+              "profile_id": "groupe-2",
+              "traveller_count": 2,
+              "budget_per_person": null,
+              "departure_after": null,
+              "arrival_before": null,
+              "direct_flight": null,
+              "excluded_suppliers": [
+                "Northstar"
+              ],
+              "departure_before": null,
+              "return_after": null,
+              "return_before": null
+            }
+          ],
+          "actual": [
+            {
+              "profile_id": "groupe-1",
+              "traveller_count": 2,
+              "budget_per_person": null,
+              "departure_after": null,
+              "arrival_before": null,
+              "direct_flight": null,
+              "excluded_suppliers": [
+                "Northstar"
+              ],
+              "departure_before": null,
+              "return_after": null,
+              "return_before": null
+            },
+            {
+              "profile_id": "groupe-2",
+              "traveller_count": 3,
+              "budget_per_person": null,
+              "departure_after": null,
+              "arrival_before": null,
+              "direct_flight": null,
+              "excluded_suppliers": null,
+              "departure_before": null,
+              "return_after": null,
+              "return_before": null
+            }
+          ]
+        },
+        "departure_before": {
+          "expected": "2027-11-02",
+          "actual": "2027-10-31"
+        }
+      }
+    },
+    {
+      "id": "val-0095",
+      "case_type": "d_impossible",
+      "error": null,
+      "wrong_fields": {
+        "departure_after": {
+          "expected": null,
+          "actual": "2027-04-30"
+        },
+        "departure_before": {
+          "expected": null,
+          "actual": "2027-04-30"
+        }
+      }
+    },
+    {
+      "id": "val-0099",
+      "case_type": "p_families_same",
+      "error": "StructuredOutputError",
+      "wrong_fields": {
+        "destination": {
+          "expected": "Strasbourg",
+          "actual": null
+        },
+        "travellers": {
+          "expected": 14,
+          "actual": null
+        },
+        "budget_per_person": {
+          "expected": 1245,
+          "actual": null
+        },
+        "indicative_budget_per_person": {
+          "expected": null,
+          "actual": null
+        },
+        "currency": {
+          "expected": "EUR",
+          "actual": null
+        },
+        "departure_after": {
+          "expected": "2028-09-05",
+          "actual": null
+        },
+        "arrival_before": {
+          "expected": "2028-09-07",
+          "actual": null
+        },
+        "direct_flight": {
+          "expected": "any",
+          "actual": null
+        },
+        "excluded_suppliers": {
+          "expected": [],
+          "actual": null
+        },
+        "profiles": {
+          "expected": [],
+          "actual": null
+        },
+        "origin": {
+          "expected": "Marseille",
+          "actual": null
+        },
+        "trip_type": {
+          "expected": "round_trip",
+          "actual": null
+        },
+        "departure_before": {
+          "expected": "2028-09-05",
+          "actual": null
+        },
+        "return_after": {
+          "expected": "2028-09-07",
+          "actual": null
+        },
+        "return_before": {
+          "expected": "2028-09-07",
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "val-0110",
+      "case_type": "v_dont",
+      "error": null,
+      "wrong_fields": {
+        "departure_after": {
+          "expected": "2028-03-20",
+          "actual": "2028-03-21"
+        },
+        "departure_before": {
+          "expected": "2028-03-20",
+          "actual": "2028-03-21"
+        }
+      }
+    },
+    {
+      "id": "val-0115",
+      "case_type": "l_correction",
+      "error": null,
+      "wrong_fields": {
+        "departure_after": {
+          "expected": null,
+          "actual": "2028-02-28"
+        },
+        "departure_before": {
+          "expected": null,
+          "actual": "2028-02-29"
+        },
+        "return_after": {
+          "expected": "2027-12-22",
+          "actual": "2028-12-22"
+        },
+        "return_before": {
+          "expected": "2027-12-22",
+          "actual": "2028-12-22"
+        }
+      }
+    },
+    {
+      "id": "val-0117",
+      "case_type": "p_budget_split",
+      "error": "StructuredOutputError",
+      "wrong_fields": {
+        "destination": {
+          "expected": "Vienne",
+          "actual": null
+        },
+        "travellers": {
+          "expected": 4,
+          "actual": null
+        },
+        "budget_per_person": {
+          "expected": null,
+          "actual": null
+        },
+        "indicative_budget_per_person": {
+          "expected": null,
+          "actual": null
+        },
+        "currency": {
+          "expected": "EUR",
+          "actual": null
+        },
+        "departure_after": {
+          "expected": "2028-06-01",
+          "actual": null
+        },
+        "arrival_before": {
+          "expected": null,
+          "actual": null
+        },
+        "direct_flight": {
+          "expected": "required",
+          "actual": null
+        },
+        "excluded_suppliers": {
+          "expected": [],
+          "actual": null
+        },
+        "profiles": {
+          "expected": [
+            {
+              "profile_id": "collegues",
+              "traveller_count": 2,
+              "budget_per_person": 400,
+              "departure_after": null,
+              "arrival_before": null,
+              "direct_flight": null,
+              "excluded_suppliers": null,
+              "departure_before": null,
+              "return_after": null,
+              "return_before": null
+            },
+            {
+              "profile_id": "stagiaires",
+              "traveller_count": 2,
+              "budget_per_person": 120,
+              "departure_after": null,
+              "arrival_before": null,
+              "direct_flight": null,
+              "excluded_suppliers": null,
+              "departure_before": null,
+              "return_after": null,
+              "return_before": null
+            }
+          ],
+          "actual": null
+        },
+        "origin": {
+          "expected": "Lyon",
+          "actual": null
+        },
+        "trip_type": {
+          "expected": "round_trip",
+          "actual": null
+        },
+        "departure_before": {
+          "expected": "2028-06-30",
+          "actual": null
+        },
+        "return_after": {
+          "expected": "2028-07-03",
+          "actual": null
+        },
+        "return_before": {
+          "expected": "2028-07-05",
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "val-0121",
+      "case_type": "a_contradiction",
+      "error": null,
+      "wrong_fields": {
+        "trip_type": {
+          "expected": null,
+          "actual": "round_trip"
+        }
+      }
+    },
+    {
+      "id": "val-0127",
+      "case_type": "p_supplier_split",
+      "error": null,
+      "wrong_fields": {
+        "excluded_suppliers": {
+          "expected": [],
+          "actual": [
+            "Mistral Jet"
+          ]
+        }
+      }
+    },
+    {
+      "id": "val-0149",
+      "case_type": "d_duration",
+      "error": null,
+      "wrong_fields": {
+        "departure_after": {
+          "expected": "2028-06-15",
+          "actual": "2027-06-15"
+        },
+        "departure_before": {
+          "expected": "2028-06-15",
+          "actual": "2027-06-15"
+        },
+        "return_after": {
+          "expected": "2028-06-18",
+          "actual": "2027-06-18"
+        },
+        "return_before": {
+          "expected": "2028-06-18",
+          "actual": "2027-06-18"
+        }
+      }
+    }
+  ],
+  "integrity": {
+    "base": {
+      "files": 1,
+      "mismatches": []
+    },
+    "tuned": {
+      "files": 10,
+      "mismatches": []
+    }
+  },
+  "decision": {
+    "R1": {
+      "tuned_exact": 133,
+      "n": 150,
+      "floor": "0.80",
+      "mcnemar_p": 1.8367099231598242e-40,
+      "difference_ci95": [
+        0.8333333333333334,
+        0.9333333333333333
+      ],
+      "ok": true
+    },
+    "R2": {
+      "worst_field": "currency",
+      "worst_drop_examples": -1,
+      "allowed": 3,
+      "ok": true
+    },
+    "R3": {
+      "tuned_failed": 2,
+      "base_failed": 3,
+      "ok": true
+    },
+    "R5": {
+      "tuned": 4,
+      "base": 3,
+      "ok": false
+    },
+    "R4": {
+      "cases": {
+        "real-01-terminal-user-sentence": {
+          "base_correct_fields": 10,
+          "tuned_correct_fields": 15,
+          "base_exact": 0,
+          "tuned_exact": 1,
+          "base_error": null,
+          "tuned_error": null
+        },
+        "real-02-review-example": {
+          "base_correct_fields": 8,
+          "tuned_correct_fields": 15,
+          "base_exact": 0,
+          "tuned_exact": 1,
+          "base_error": null,
+          "tuned_error": null
+        },
+        "real-03-reference-sentence": {
+          "base_correct_fields": 8,
+          "tuned_correct_fields": 15,
+          "base_exact": 0,
+          "tuned_exact": 1,
+          "base_error": null,
+          "tuned_error": null
+        },
+        "real-04-audit-case-a": {
+          "base_correct_fields": 8,
+          "tuned_correct_fields": 15,
+          "base_exact": 0,
+          "tuned_exact": 1,
+          "base_error": null,
+          "tuned_error": null
+        },
+        "real-05-audit-answer-a": {
+          "base_correct_fields": 9,
+          "tuned_correct_fields": 15,
+          "base_exact": 0,
+          "tuned_exact": 1,
+          "base_error": null,
+          "tuned_error": null
+        },
+        "real-06-audit-case-b": {
+          "base_correct_fields": 0,
+          "tuned_correct_fields": 0,
+          "base_exact": 0,
+          "tuned_exact": 0,
+          "base_error": "StructuredOutputError",
+          "tuned_error": "StructuredOutputError"
+        },
+        "real-07-audit-answer-b": {
+          "base_correct_fields": 0,
+          "tuned_correct_fields": 15,
+          "base_exact": 0,
+          "tuned_exact": 1,
+          "base_error": "StructuredOutputError",
+          "tuned_error": null
+        },
+        "real-08-demo-clarification-first-turn": {
+          "base_correct_fields": 12,
+          "tuned_correct_fields": 15,
+          "base_exact": 0,
+          "tuned_exact": 1,
+          "base_error": null,
+          "tuned_error": null
+        },
+        "real-09-demo-clarification-answer": {
+          "base_correct_fields": 0,
+          "tuned_correct_fields": 15,
+          "base_exact": 0,
+          "tuned_exact": 1,
+          "base_error": "StructuredOutputError",
+          "tuned_error": null
+        }
+      },
+      "regressions": [],
+      "base_exact": 0,
+      "tuned_exact": 8,
+      "ok": true
+    }
+  },
+  "controls": {
+    "X2": {
+      "examples": 15,
+      "different": [],
+      "failure_reproduced": true,
+      "model_digest_control": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "ok": true
+    },
+    "X1": {
+      "examples": 15,
+      "different": [],
+      "model_digest_pinned": "b68251c8661dba90b405837d88170bafb1c2425d69c1315f2f2d118871fa8a46",
+      "ok": true
+    }
+  }
+}

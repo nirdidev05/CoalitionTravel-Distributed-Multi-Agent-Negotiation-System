@@ -42,6 +42,7 @@ from coalition_travel.application.savings_allocation import (
     AllocationResult,
     allocate_formation,
 )
+from coalition_travel.application.stage_trace import StageEvent, StageObserver, stage
 from coalition_travel.application.travel_units import TravelUnitError, build_travel_unit
 from coalition_travel.domain.negotiation_request import NegotiationOutcome, NegotiationRequest
 from coalition_travel.domain.offer import OfferCatalog
@@ -314,8 +315,14 @@ def verify_journal_invariants(
     )
 
 
-def plan_lot(planning: PlanningInput, market: NegotiationMarket) -> TripPlan:
-    """Plan one lot: units, P2 admissibility and references, P4 formation, journals."""
+def plan_lot(
+    planning: PlanningInput, market: NegotiationMarket, *, observer: StageObserver | None = None
+) -> TripPlan:
+    """Plan one lot: units, P2 admissibility and references, P4 formation, journals.
+
+    ``observer`` (optional) hears the end of each stage with its duration and counts; it never
+    changes the plan.
+    """
     if type(planning) is not PlanningInput:
         raise TypeError("planning must be a PlanningInput")
     if market.reference_date != planning.reference_date:
@@ -338,17 +345,19 @@ def plan_lot(planning: PlanningInput, market: NegotiationMarket) -> TripPlan:
 
     focus_units: list[TravelUnit] = []
     rejections: list[RequestRejection] = []
-    for item in planning.focus:
-        try:
-            focus_units.append(
-                build_travel_unit(item.request_id, item.draft, planning.reference_date)
-            )
-        except TravelUnitError as exc:
-            rejections.append(
-                RequestRejection(
-                    item.request_id, exc.reason, exc.status, exc.missing_fields, exc.errors
+    with stage(observer, "units") as facts:
+        for item in planning.focus:
+            try:
+                focus_units.append(
+                    build_travel_unit(item.request_id, item.draft, planning.reference_date)
                 )
-            )
+            except TravelUnitError as exc:
+                rejections.append(
+                    RequestRejection(
+                        item.request_id, exc.reason, exc.status, exc.missing_fields, exc.errors
+                    )
+                )
+        facts.update(focus=len(focus_units), rejected=len(rejections))
     if rejections:
         return TripPlan(
             status="request_rejected",
@@ -378,13 +387,19 @@ def plan_lot(planning: PlanningInput, market: NegotiationMarket) -> TripPlan:
     if session.oracle_configuration_id != market.oracle_configuration_id:
         raise PlanConsistencyError("the session and the market use different configurations")
     units = tuple(focus_units) + tuple(pool_units)
+    if observer is not None:
+        observer(StageEvent("pool", 0.0, {"pool_units": len(pool_units), "routes": sorted(routes)}))
     stages = run_formation_stages(
-        units, catalog, planning.reference_date, session, limits=planning.limits
+        units, catalog, planning.reference_date, session, limits=planning.limits, observer=observer
     )
     journals = MappingProxyType(dict(session.journals))
-    invariants = verify_journal_invariants(stages, journals, session.oracle_calls)
+    with stage(observer, "invariants") as facts:
+        invariants = verify_journal_invariants(stages, journals, session.oracle_calls)
+        facts.update(journals=invariants.journals, oracle_calls=invariants.oracle_calls)
     calls_before_allocation = session.oracle_calls
-    allocation = allocate_formation(stages.formation, units)  # P5, no oracle call
+    with stage(observer, "allocation") as facts:
+        allocation = allocate_formation(stages.formation, units)  # P5, no oracle call
+        facts.update(blocks=len(allocation.blocks), shares=len(allocation.shares))
     if session.oracle_calls != calls_before_allocation:
         raise PlanConsistencyError("P5 must not call the negotiation oracle")
     return TripPlan(

@@ -19,6 +19,7 @@ from coalition_travel.application.request_contracts import (
 from coalition_travel.application.request_understanding import (
     RequestExtractionError,
     validate_request_draft,
+    with_indicative_cap,
 )
 from coalition_travel.infrastructure.evaluation.provenance import create_run_metadata
 from coalition_travel.infrastructure.llm.ollama import (
@@ -115,13 +116,17 @@ async def evaluate(records, extractor):
         started = asyncio.get_running_loop().time()
         expected_status = (
             record.get("expected_status")
-            or validate_request_draft(record["expected"], record["reference_date"]).status
+            or validate_request_draft(
+                with_indicative_cap(record["expected"]), record["reference_date"]
+            ).status
         )
         try:
             prediction = await extractor.extract(record["text"], record["reference_date"])
             predictions.append(prediction)
             successful_calls += 1
-            actual_status = validate_request_draft(prediction, record["reference_date"]).status
+            actual_status = validate_request_draft(
+                with_indicative_cap(prediction), record["reference_date"]
+            ).status
             actual_dump = prediction.model_dump(mode="json")
         except RequestExtractionError as exc:
             # Continue the batch so the report identifies every failed example.

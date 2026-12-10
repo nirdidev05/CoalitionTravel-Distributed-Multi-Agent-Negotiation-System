@@ -1,0 +1,199 @@
+{
+  "_readme": "Sign-off register of the labelling policies (data/finetuning/v0.2.0/POLICIES.md). status is 'pending' until a human sets it to 'accepted' (meaning: the current generator behaviour is approved). 'recommendation' and 'reason' are the assistant's opinion, never a decision. To change a policy, edit its recipes, rebuild, then accept. The dataset is marked training_ready only when every policy is accepted.",
+  "decisions": {
+    "P-T1": {
+      "status": "accepted",
+      "recommendation": "keep + application follow-up",
+      "reason": "null is the only representable state and avoids a crash; the application must tell 'absent' from 'over 20' with a deterministic rule and a dedicated message. The limit itself comes from the capacity model (H2).",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage. Suivi ouvert hors données : règle déterministe côté application distinguant « non dit » de « plus de 20 » avec un message dédié (à décider)."
+    },
+    "P-F1": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "no mechanism downstream can act on a wish for stopovers ('preferred' is only a note, 'any' never rejects an offer); the real harm would be the inversion to 'required'.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-B4": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "budget_per_person is a cap in the code (seller_price <= budget), so the upper bound of an explicit range is the right value.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-PROF-1": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "a profile is a group with different negotiation constraints inside one indivisible unit; profiles with identical constraints are merged by consolidate_profiles anyway; 'travel together' is automatic within a request and 'separately' needs separate requests.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-B2": {
+      "status": "accepted",
+      "recommendation": "keep (user preference to confirm)",
+      "reason": "safe default: a total may include the hotel; the base model divides spontaneously, so this is a real choice.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-B3": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "the contract is EUR only and nothing is converted.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-B5": {
+      "status": "accepted",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "formalised",
+      "recommendation": "decided by the user: indicative_budget_per_person field + a margin of 50 EUR computed by the code",
+      "reason": "An approximate amount is not a cap. The model extracts what is written (indicative field, cap null); the application computes the cap (B + 50, inclusive) in code, shows it in the summary and in the request document, and the margin can change without retraining. A stated cap always wins. Caveat kept for the record: a fixed 50 is large for small budgets (90 -> 140) and small for large ones (2000 -> 2050); it is a single constant (INDICATIVE_BUDGET_MARGIN in request_understanding.py).",
+      "note": "2026-12-04, decision of the user: apply the contract extension, keep the other 20 policies, formalise P-B5 with the indicative field and the 50 EUR margin computed by the code. Applied to production (contract + prompt v3 + with_indicative_cap, 1032 tests pass) and to the generator: trigger = explicit approximation markers only (environ, autour de, a peu pres, dans les, plus ou moins, budget indicatif / about, around, roughly, indicative budget). NOT included, left open for a later decision: the 'doubt -> indicative' rule (disons / plutot / on vise) and examples where a cap and an indicative amount are both stated. No indicative field per profile. Checks: conformance predicate on every carrier (19: 14/2/3), 6 corruption operators x 19 in the sweep, 3 mutants, decimal probe, deterministic build.",
+      "superseded_decision": {
+        "rule": "environ B -> budget_per_person = B + 50 (inclusive ceiling)",
+        "decided_by": "user",
+        "decided_on": "2026-12-04"
+      }
+    },
+    "P-D1": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "strict reading is the correct French; the boundary day only matters for offers departing exactly that day, and the summary shows the dates.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-D2": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "convention shown to the person in the summary before any simulation.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-D3": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "null costs one question; an invented window could silently exclude offers.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-D4": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "an invalid ISO date would make the whole draft fail validation.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-D5": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "a stay between two dates is a round trip by any reading.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-D6": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "a window would contain days the person refused.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-D7": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "the deterministic validation refuses them; the model must not fix the person.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-D8": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "usual French: 'dans huit jours' = 7 days.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-D9": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "N nights = N days later; 'N jours' deliberately not covered.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-T2": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "the system needs an exact head count.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-L1": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "the production prompt says to copy place names exactly; the application resolves or asks.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-L2": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "do not choose a destination for the person.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-C1": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "do not choose between contradictory statements.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    },
+    "P-C2": {
+      "status": "accepted",
+      "recommendation": "keep",
+      "reason": "one way plus a return date is a contradiction to clarify.",
+      "decided_by": "user",
+      "decided_on": "2026-12-04",
+      "scope": "conceptual",
+      "note": "Accepté sur le plan conceptuel par l'utilisateur. Conformité vérifiée le 2026-12-04 avant reconstruction : prédicat de politique sur chaque exemple, balayage de corruptions (583 corruptions sur 21 politiques, toutes détectées), construction identique à l'octet sous 5 graines de hachage."
+    }
+  }
+}

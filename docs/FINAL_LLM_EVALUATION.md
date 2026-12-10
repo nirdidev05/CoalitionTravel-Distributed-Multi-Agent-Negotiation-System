@@ -1,5 +1,9 @@
 # Évaluation réelle de l'extraction LLM
 
+> **Mise à jour du 2026-12-10.** Les mesures ci-dessous concernent des modèles de base (`qwen2.5:7b`, `qwen2.5:3b`,
+> `llama3.2:3b`) et l'extraction brute. Le modèle affiné `qwen2.5-7b-coalition-s0`, devenu le défaut, est évalué
+> séparément (validation puis jeu de test figé) dans [FINAL_MISSION_REPORT.md](FINAL_MISSION_REPORT.md).
+
 **Date :** 2026-11-20. **Tout ce document est exécuté [E]** sur la machine décrite au §1.
 Les fichiers bruts sont dans `docs/final_results/llm/` :
 
@@ -18,7 +22,7 @@ Les fichiers bruts sont dans `docs/final_results/llm/` :
 | Modèles | `qwen2.5:3b` (`357c53fb659c…`), `llama3.2:3b` (`a80c4f17acd5…`), `qwen2.5:7b` (`845dbda0ea48…`). Ce sont les plus grands modèles raisonnables pour 16 Go de mémoire partagée |
 | Paramètres | température 0, graine 0, délai d'attente de 180 s |
 | Prompt v1 | `travel-request-extraction-v1`, code exact du commit `dbf5bd4`, exécuté depuis une copie hors du dépôt |
-| Prompt v2 | `travel-request-extraction-v2`, code courant |
+| Prompt v2 | `travel-request-extraction-v2`, code courant au moment de ces mesures (le code est en v3 depuis le 2026-12-04, champ `indicative_budget_per_person` : voir `FINAL_DELIVERY_REPORT.md` §22 ; ces mesures sont à refaire avec v3) |
 | Jeux | `request_extraction` (8 exemples, v1), `request_extraction_v2` (26), `request_profiles_v1` (7), `request_extraction_v3` (8, trajets ; prompt v2 seulement) |
 | Mesures | exact match par demande et par champ ; statut de validation ; précision et rappel des clarifications et des demandes invalides ; profils ; erreurs ; latence médiane et moyenne ; reproductibilité |
 
@@ -165,3 +169,17 @@ Pour la démonstration, `--draft-json` et le rejeu restent les chemins reproduct
 - **Les latences** sont celles d'un M1 de 16 Go, sans optimisation de quantification.
 - **Le prompt n'a pas été amélioré** après mesure, par règle. Un prompt v3 corrigeant
   les profils inventés devrait être évalué sur un jeu **nouveau**, tenu à l'écart.
+
+## 9. Mise à jour du 2026-12-04
+
+Les mesures ci-dessus ne sont pas modifiées. Les erreurs systématiques du §6.3 (profil
+inventé, date de départ inventée) sont désormais **compensées en aval** du modèle, sans
+changer le prompt :
+
+- le nombre de voyageurs exprimé dans le texte est lu de façon déterministe ;
+- une date ou un type de trajet sans appui dans le texte est retiré, puis demandé ;
+- la clarification conserve son état et lit les réponses fermées sans LLM.
+
+Détail et vérifications : `docs/FINAL_DELIVERY_REPORT.md`, §21. `qwen2.5:7b` est le
+modèle par défaut de la commande. L'effet sur les métriques n'est pas mesuré ; il doit
+l'être sur un jeu nouveau.

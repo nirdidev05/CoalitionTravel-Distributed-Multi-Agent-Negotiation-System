@@ -11,7 +11,10 @@ from coalition_travel.application.profiles import (
     negotiation_profile_key,
 )
 from coalition_travel.application.request_contracts import TravelRequestDraft, is_route_request
-from coalition_travel.application.request_understanding import validate_request_draft
+from coalition_travel.application.request_understanding import (
+    validate_request_draft,
+    with_indicative_cap,
+)
 from coalition_travel.domain.destination import normalize_destination_key
 from coalition_travel.domain.money import (
     CENT,
@@ -68,6 +71,7 @@ def build_travel_unit(
     if not isinstance(reference_date, date) or isinstance(reference_date, datetime):
         raise TypeError("reference_date must be a datetime.date")
 
+    draft = with_indicative_cap(draft)  # P-B5: idempotent; a stated cap is never touched
     understanding = validate_request_draft(draft, reference_date)
     if understanding.status != "ready":
         raise TravelUnitError(

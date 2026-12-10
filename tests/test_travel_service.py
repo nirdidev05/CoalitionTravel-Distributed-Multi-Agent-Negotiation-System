@@ -3,7 +3,9 @@
 import io
 import json
 from datetime import date
+from decimal import Decimal
 from types import SimpleNamespace
+from typing import Literal, Optional, Union
 from urllib.error import HTTPError
 
 import pytest
@@ -16,6 +18,7 @@ from coalition_travel.infrastructure.llm import ollama as adapter
 from coalition_travel.infrastructure.llm.ollama import OllamaStructuredRequestExtractor
 
 REF = date(2026, 12, 4)
+TRIP_TYPE_LABEL = "Literal['one_way', 'round_trip'] (optionnel)"
 COVERED = {
     "origin": "Lyon", "destination": "Alger", "travellers": 3, "budget_per_person": "320",
     "currency": "EUR", "trip_type": "round_trip", "departure_after": "2027-02-15",
@@ -93,7 +96,7 @@ def test_a_complete_extraction_is_explained_in_every_section(tmp_path, monkeypat
     table = {row["field"]: row for row in result["fields"]}
     assert set(table) == set(TravelRequestDraft.model_fields) and len(table) == 15
     assert table["destination"]["status"] == "renseigné" and table["origin"]["value"] == "Lyon"
-    assert table["trip_type"]["type"].startswith("Literal")
+    assert table["trip_type"]["type"] == TRIP_TYPE_LABEL
     assert result["analysis"] == {
         k: [] for k in ("missing", "invalid", "contradictory", "ambiguous", "to_confirm")
     }
@@ -103,6 +106,26 @@ def test_a_complete_extraction_is_explained_in_every_section(tmp_path, monkeypat
     assert (
         validation["raw_draft"]["travellers"] == 3 == validation["normalized_draft"]["travellers"]
     )
+
+
+@pytest.mark.parametrize(
+    ("annotation", "label"),
+    [
+        # both ways of writing an optional type, which Python 3.11-3.13 print differently from 3.14
+        (Optional[Literal["one_way", "round_trip"]], TRIP_TYPE_LABEL),  # noqa: UP045
+        (Literal["one_way", "round_trip"] | None, TRIP_TYPE_LABEL),
+        (Decimal | None, "décimal (optionnel)"),
+        (date | None, "date (optionnel)"),
+        (Union[int, str, None], "int | str (optionnel)"),  # noqa: UP007
+        (Literal["EUR"], "Literal['EUR']"),
+        (list[str], "list[str]"),
+        (int, "int"),
+    ],
+)
+def test_a_field_type_has_the_same_label_on_every_python_version(annotation, label):
+    # str(Optional[Literal[...]]) is not the same text on Python 3.11-3.13 and on 3.14: the label
+    # is built from the structure of the type, so the page shows the same thing everywhere
+    assert ts._type_label(annotation) == label
 
 
 def test_the_run_of_a_model_test_is_in_the_history_with_its_artifacts(tmp_path, monkeypatch):

@@ -23,7 +23,7 @@ sans mesure du modèle de base.**
 | Négociations, coalitions, Shapley réellement exécutés | **fait, vérifié en réel** | 62 négociations, 31 coalitions candidates, IDP recoupé par DP et force brute, MILP en contrôle, sommes de Shapley vérifiées |
 | Résultats détaillés | **fait** | pages Agents, Coalitions, Shapley, Historique |
 | Erreurs affichées | **fait** | scénarios 6, 7 et 10 ; 502 avec remède pour Ollama/modèle ; 500 JSON avec exécution en erreur |
-| Tests essentiels verts | **fait** | 1 539 réussis, 20 xfail documentés, 0 échec, deux graines de hachage ; 13 tests réels sur 13 |
+| Tests essentiels verts | **fait** | 1 547 réussis, 20 xfail documentés, 0 échec, deux graines de hachage ; 13 tests réels sur 13 |
 | Le README reproduit la démonstration sur une machine vierge | **non vérifié sur machine vierge** | les mêmes commandes ont été exécutées ici ; le GGUF de 4,7 Go n'est pas dans Git (étape manuelle documentée) |
 | Évaluation du modèle sur le jeu de test figé | **partielle : 16 blocs sur 20** | §4 ; reprise : `finetuning/results/run_test_split_eval.sh` Mac branché |
 
@@ -137,7 +137,7 @@ les limites connues sont des tests `xfail` stricts.
 
 ## 6. Tests
 
-Suite complète : **1 539 réussis, 18 ignorés, 20 xfail, 0 échec**, sous `PYTHONHASHSEED=0` et `2` (la base de départ était
+Suite complète : **1 547 réussis, 18 ignorés, 20 xfail, 0 échec**, sous `PYTHONHASHSEED=0` et `2` (la base de départ était
 1 248 / 5 / 16). Les 18 ignorés sont les 5 d'origine et les **13 tests réels** (Ollama exigé), qui sont rapportés « non
 exécuté » sans `COALITION_REAL_OLLAMA=1` et passent **13 sur 13** avec lui (environ 2 minutes ; un test, le scénario 4, avait d'abord échoué parce que le modèle affiné laisse vide un nombre de voyageurs non écrit au lieu d'en proposer un : le test et la lecture d'une réponse « non, 4 » ont été corrigés, pas le modèle). Les 20 xfail sont les 16 d'origine moins 1
 levée (« 2 chambres et 3 valises ») plus 5 limites du lecteur, documentées. `ruff check` et `ruff format --check` propres sur le
@@ -146,7 +146,7 @@ périmètre de l'intégration continue.
 | Catégorie | Fichiers | Tests |
 |---|---|---|
 | Unitaires et contrats nouveaux | `test_config`, `test_head_count_safety`, `test_request_session`, `test_history_store`, `test_simulation_report` | 30 + 114 + 13 + 10 + 16 |
-| Intégration (adaptateur, identité du modèle, service) | `test_llm_call_tracing`, `test_model_check`, `test_travel_service`, `test_rag_service` | 16 + 19 + 17 + 11 |
+| Intégration (adaptateur, identité du modèle, service) | `test_llm_call_tracing`, `test_model_check`, `test_travel_service`, `test_rag_service` | 16 + 19 + 25 + 11 |
 | API | `test_api` | 18 |
 | Interface (Streamlit AppTest, à travers l'API) | `test_ui` | 21 |
 | De bout en bout, **modèle simulé** (10 scénarios) | `test_e2e_scenarios` | 10 |
@@ -163,7 +163,15 @@ la phrase de la mission est extraite en 10 s (3 voyageurs, Lyon → Alger, 20 ja
 la demande couverte donne une coalition de 3 demandes, **coût seul 870 € → part 792 €, économie 78 €** (économie totale du
 lot 173 €), 62 négociations, étapes de 0,5 ms à 10 s, sommes de Shapley vérifiées, santé « ok » sur les six composants.
 
-**Non testé :** une machine vierge ; Python 3.10 ; Linux/Windows ; le rendu dans un vrai navigateur (AppTest exécute le code
+**Versions de Python.** La suite complète passe sous Python 3.11, 3.12 et 3.13 dans des environnements neufs avec les dernières
+dépendances (comme la CI), et sous 3.14 dans l'environnement de développement. Elle n'avait d'abord été essayée que sous 3.14, ce
+qui a laissé passer un défaut de portabilité : le libellé du type des champs (page « Test du modèle ») était construit avec
+`str(annotation)`, que Python écrit autrement selon la version (`Optional[Literal[...]]` avant 3.14, `Literal[...] | None`
+ensuite) ; la CI a échoué sur 3.11 et 3.12. `_type_label` lit maintenant la structure du type et un test pose les deux écritures.
+Sous 3.10, la suite échoue sur les mêmes 4 tests qu'avant (3 du golden master d'`Entry.py` et 1 test MILP) : c'est l'anomalie
+connue du job « 3.10 » de la CI, rapporté sans bloquer.
+
+**Non testé :** une machine vierge ; Linux/Windows en local (Linux n'est couvert que par la CI) ; le rendu dans un vrai navigateur (AppTest exécute le code
 des pages, pas leur mise en forme) ; la charge ou la concurrence (un seul utilisateur) ; l'évaluation du modèle de base sur le
 jeu de test.
 

@@ -22,12 +22,13 @@ import asyncio
 import json
 import threading
 import time
+import types
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Union, get_args, get_origin
 
 from pydantic import ValidationError
 
@@ -185,11 +186,25 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _type_label(annotation) -> str:
+def _plain_type(annotation) -> str:
     text = str(annotation).replace("typing.", "").replace("<class '", "").replace("'>", "")
     text = text.replace("datetime.date", "date").replace("decimal.Decimal", "décimal")
-    text = text.replace("coalition_travel.application.request_contracts.", "")
-    return text.replace(" | None", " (optionnel)").replace("NoneType", "null")
+    return text.replace("coalition_travel.application.request_contracts.", "").replace(
+        "NoneType", "null"
+    )
+
+
+def _type_label(annotation) -> str:
+    """A readable label of a field type, the same on every Python version.
+
+    The text of a type is not: ``Literal[...] | None`` is written ``Optional[Literal[...]]`` by
+    Python 3.11 to 3.13 and ``Literal[...] | None`` by 3.14. The optional part is therefore read from
+    the structure of the type, never from its text.
+    """
+    members = get_args(annotation) if get_origin(annotation) in (Union, types.UnionType) else ()
+    shown = [member for member in members if member is not type(None)] or [annotation]
+    text = " | ".join(_plain_type(member) for member in shown)
+    return f"{text} (optionnel)" if len(shown) < len(members) else text
 
 
 class TravelService:
